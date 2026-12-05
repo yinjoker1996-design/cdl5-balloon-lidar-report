@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>球载三波束相干多普勒测风激光雷达 · 系统算法与外场验证技术报告</title>
+<style>
+  :root {
+    --ios-bg: #F5F5F7;
+    --ios-card: #FFFFFF;
+    --ios-ink: #1D1D1F;
+    --ios-secondary: #515154;
+    --ios-muted: #86868B;
+    --ios-line: #E5E5EA;
+    --ios-line-strong: #C7C7CC;
+    --ios-blue: #0066CC;
+    --ios-blue-soft: #EDF4FC;
+    --ios-seg-bg: #E8E8ED;
+    --ios-code-bg: #F2F2F7;
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+    --font-mono: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+    --font-math: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html {
+    scroll-behavior: smooth;
+    background: var(--ios-bg);
+    color: var(--ios-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 14.8px;
+    line-height: 1.72;
+    letter-spacing: -0.006em;
+    background: var(--ios-bg);
+    color: var(--ios-ink);
+  }
+
+  /* iOS Frosted Glass Sticky Top Bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  }
+  .topbar-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 10px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand-title {
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--ios-ink);
+    letter-spacing: -0.015em;
+    margin: 0;
+  }
+  .brand-sub {
+    font-size: 11.5px;
+    color: var(--ios-muted);
+    font-weight: 400;
+    margin-left: 8px;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  /* iOS Segmented Control */
+  .seg-group {
+    display: inline-flex;
+    background: var(--ios-seg-bg);
+    padding: 2.5px;
+    border-radius: 8px;
+    gap: 2px;
+  }
+  .seg-btn {
+    border: 0;
+    background: transparent;
+    color: var(--ios-secondary);
+    font-family: var(--font-sans);
+    font-size: 12.2px;
+    font-weight: 500;
+    padding: 4.5px 11px;
+    border-radius: 6.5px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .seg-btn:hover { color: var(--ios-ink); }
+  .seg-btn.active {
+    background: #FFFFFF;
+    color: var(--ios-ink);
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  }
+  .search-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .search-input {
+    width: 176px;
+    padding: 5px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--ios-line-strong);
+    background: #FFFFFF;
+    font-family: var(--font-sans);
+    font-size: 12.2px;
+    color: var(--ios-ink);
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .search-input:focus {
+    border-color: var(--ios-blue);
+    box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.14);
+  }
+  .search-stat {
+    font-size: 11.5px;
+    color: var(--ios-muted);
+    min-width: 58px;
+  }
+  .pdf-btn {
+    border: 1px solid var(--ios-line-strong);
+    background: #FFFFFF;
+    color: var(--ios-ink);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4.5px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .pdf-btn:hover { background: #F2F2F7; }
+
+  /* Centered 2-Column Layout: Narrow TOC + A4 Portrait Sheet (816px max-width!) */
+  .layout {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 22px 20px 64px;
+    display: grid;
+    grid-template-columns: 236px minmax(0, 816px);
+    justify-content: center;
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* Left Navigation Sidebar */
+  .sidebar {
+    position: sticky;
+    top: 66px;
+    max-height: calc(100vh - 84px);
+    overflow-y: auto;
+    background: var(--ios-card);
+    border: 1px solid rgba(0, 0, 0, 0.07);
+    border-radius: 12px;
+    padding: 12px 10px 14px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    scrollbar-width: thin;
+  }
+  .toc-part {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--ios-muted);
+    padding: 8px 8px 4px;
+    margin-top: 8px;
+    border-top: 1px solid var(--ios-line);
+  }
+  .toc-part:first-child {
+    margin-top: 0;
+    border-top: 0;
+    padding-top: 2px;
+  }
+  .toc-link {
+    display: block;
+    text-decoration: none;
+    color: var(--ios-secondary);
+    line-height: 1.38;
+    padding: 4.5px 8px;
+    border-radius: 6px;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+  .toc-link:hover {
+    background: #F2F2F7;
+    color: var(--ios-ink);
+  }
+  .toc-link.active {
+    background: var(--ios-blue-soft);
+    color: var(--ios-blue);
+    font-weight: 600;
+  }
+  .toc-l2 {
+    font-size: 12.4px;
+    font-weight: 600;
+    color: var(--ios-ink);
+    margin-top: 3px;
+  }
+  .toc-l3 {
+    font-size: 11.6px;
+    padding-left: 16px;
+    color: var(--ios-secondary);
+  }
+
+  /* Right Column: A4 Portrait Paper Pages */
+  .content-col {
+    min-width: 0;
+    width: 100%;
+  }
+  .pdf-sheet {
+    background: var(--ios-card);
+    border: 1px solid rgba(0, 0, 0, 0.075);
+    border-radius: 12px;
+    padding: 48px 54px 52px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 10px 30px rgba(0, 0, 0, 0.03);
+  }
+
+  /* Typography inside A4 Sheet */
+  .pdf-sheet h1 {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.34;
+    letter-spacing: -0.02em;
+    color: #111113;
+    margin: 0 0 18px;
+    padding-bottom: 12px;
+    border-bottom: 1.5px solid #1D1D1F;
+  }
+  .pdf-sheet h2 {
+    font-size: 17.2px;
+    font-weight: 700;
+    line-height: 1.38;
+    letter-spacing: -0.014em;
+    color: #111113;
+    margin: 30px 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--ios-line);
+    scroll-margin-top: 72px;
+  }
+  .pdf-sheet h3 {
+    font-size: 14.8px;
+    font-weight: 600;
+    line-height: 1.42;
+    color: #1D1D1F;
+    margin: 20px 0 7px;
+    scroll-margin-top: 72px;
+  }
+  .pdf-sheet p {
+    margin: 7px 0 9px;
+    color: #2C2C2E;
+    text-align: left;
+  }
+  .pdf-sheet ul, .pdf-sheet ol {
+    margin: 5px 0 14px;
+    padding-left: 20px;
+  }
+  .pdf-sheet li {
+    margin-bottom: 5.5px;
+    line-height: 1.66;
+    color: #2C2C2E;
+  }
+  .pdf-sheet li > ul, .pdf-sheet li > ol {
+    margin: 4px 0 5px;
+  }
+  .pdf-sheet li::marker {
+    color: var(--ios-blue);
+    font-weight: 600;
+  }
+  .pdf-sheet strong {
+    font-weight: 600;
+    color: #111113;
+  }
+  .pdf-sheet hr {
+    border: 0;
+    border-top: 1px solid var(--ios-line);
+    margin: 24px 0;
+  }
+  .pdf-sheet a {
+    color: var(--ios-blue);
+    text-decoration: none;
+  }
+  .pdf-sheet a:hover { text-decoration: underline; }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    background: var(--ios-code-bg);
+    color: #1D1D1F;
+    padding: 1.5px 5px;
+    border-radius: 4px;
+  }
+
+  /* Three-Line Scientific Data Tables */
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin: 12px 0 18px;
+  }
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.2px;
+    line-height: 1.48;
+    color: var(--ios-ink);
+    border-top: 1.5px solid #1D1D1F;
+    border-bottom: 1.5px solid #1D1D1F;
+  }
+  table.data-table th {
+    background: #F9F9FB;
+    color: #111113;
+    font-weight: 600;
+    padding: 7px 8px;
+    border-bottom: 1px solid #8E8E93;
+    text-align: left;
+  }
+  table.data-table td {
+    padding: 6px 8px;
+    border-bottom: 1px solid #ECECF0;
+    vertical-align: top;
+    color: #2C2C2E;
+  }
+  table.data-table tbody tr:last-child td { border-bottom: 0; }
+
+  /* Clean Mathematical Equations */
+  .math-block {
+    margin: 11px 0 13px;
+    padding: 10px 14px;
+    background: #FAFAFC;
+    border: 1px solid #EAEAEF;
+    border-radius: 8px;
+    overflow-x: auto;
+    text-align: center;
+    font-family: var(--font-math);
+    font-size: 15.2px;
+    line-height: 1.85;
+    color: #111113;
+  }
+  .math-inline {
+    font-family: var(--font-math);
+    font-size: 1.02em;
+    color: #111113;
+  }
+  .mfrac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    padding: 0 3px;
+    line-height: 1.22;
+  }
+  .mnum { border-bottom: 1px solid #1D1D1F; padding: 0 2px 1px; }
+  .mden { padding: 1px 2px 0; }
+  .mtext, .mrm, .mop { font-style: normal; font-family: var(--font-sans); font-size: 0.92em; }
+  .msf { font-style: normal; font-family: var(--font-sans); font-size: 0.9em; }
+  .msqrt { display: inline-flex; align-items: baseline; }
+  .msqrtbody { border-top: 1px solid #1D1D1F; padding: 0 2px; }
+  .mbar { border-top: 1px solid #1D1D1F; padding-top: 1px; }
+  .mmatrix, .mcases { display: inline-flex; align-items: center; vertical-align: middle; margin: 0 2px; }
+  .mbrk { font-size: 1.75em; font-weight: 300; line-height: 1; padding: 0 2px; }
+  .mbrace { font-size: 2.1em; font-weight: 300; line-height: 1; padding-right: 3px; }
+  .mmtbl, .mctbl { width: auto; border: 0; background: transparent; font-size: 0.9em; border-collapse: collapse; }
+  .mmtbl td, .mctbl td { border: 0 !important; padding: 1.5px 5px !important; background: transparent !important; text-align: center; }
+  .mctbl td { text-align: left; }
+
+  /* Compact Pipeline Block Diagram inside A4 Width */
+  .arch-panel {
+    margin: 16px 0 20px;
+    padding: 14px;
+    background: #FAFAFC;
+    border: 1px solid var(--ios-line);
+    border-radius: 10px;
+  }
+  .arch-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .arch-stage {
+    background: #FFFFFF;
+    border: 1px solid #E5E5EA;
+    border-radius: 8px;
+    padding: 9px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .arch-stage-hdr {
+    font-size: 11.8px;
+    font-weight: 600;
+    color: var(--ios-blue);
+    background: var(--ios-blue-soft);
+    padding: 3.5px 8px;
+    border-radius: 5px;
+  }
+  .arch-card {
+    padding: 5px 6px;
+    border-left: 2px solid #D1D1D6;
+  }
+  .arch-card strong {
+    display: block;
+    font-size: 12px;
+    color: #1D1D1F;
+    margin-bottom: 2px;
+  }
+  .arch-card p {
+    margin: 0 !important;
+    font-size: 11.4px;
+    line-height: 1.45;
+    color: var(--ios-secondary) !important;
+  }
+  .arch-caption {
+    text-align: center;
+    font-size: 12px;
+    color: var(--ios-secondary);
+    margin-top: 10px;
+  }
+
+  /* Scientific Journal Figure Presentation */
+  .doc-figure {
+    margin: 18px 0 22px;
+    padding: 0;
+  }
+  .fig-frame {
+    position: relative;
+    background: #FFFFFF;
+    border: 1px solid var(--ios-line);
+    border-radius: 10px;
+    padding: 10px;
+    cursor: zoom-in;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .fig-frame:hover {
+    border-color: #AEAEB2;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  }
+  .fig-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+    background: #FFFFFF;
+  }
+  .zoom-badge {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    background: rgba(29, 29, 31, 0.72);
+    backdrop-filter: blur(8px);
+    color: #FFFFFF;
+    font-size: 10.8px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    opacity: 0;
+    transition: opacity 0.16s ease;
+    pointer-events: none;
+  }
+  .fig-frame:hover .zoom-badge { opacity: 1; }
+  .doc-figure figcaption {
+    margin-top: 8px;
+    padding: 0 4px;
+    font-size: 12.2px;
+    line-height: 1.52;
+    color: var(--ios-secondary);
+    text-align: left;
+  }
+  .doc-figure figcaption strong {
+    color: var(--ios-ink);
+    margin-right: 4px;
+  }
+
+  /* Figure Atlas Grid */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+    margin-top: 14px;
+  }
+  .gal-card {
+    background: #FFFFFF;
+    border: 1px solid var(--ios-line);
+    border-radius: 10px;
+    padding: 12px 14px;
+    cursor: zoom-in;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .gal-card:hover {
+    border-color: #AEAEB2;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  }
+  .gal-tag {
+    display: inline-block;
+    font-size: 10.8px;
+    font-weight: 600;
+    color: var(--ios-blue);
+    background: var(--ios-blue-soft);
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .gal-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+  }
+  .gal-cap {
+    font-size: 12.3px;
+    color: var(--ios-secondary);
+    margin-top: 8px;
+    line-height: 1.48;
+  }
+
+  mark.hl {
+    background: #FFE58F;
+    color: #111113;
+    padding: 0 2px;
+    border-radius: 3px;
+  }
+
+  /* High-Res Lightbox Modal */
+  dialog#lightbox {
+    max-width: 94vw;
+    max-height: 92vh;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 14px;
+    padding: 14px 16px;
+    background: #FFFFFF;
+    color: var(--ios-ink);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+  }
+  dialog#lightbox::backdrop {
+    background: rgba(15, 15, 20, 0.62);
+    backdrop-filter: blur(8px);
+  }
+  .lb-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .lb-close {
+    background: var(--ios-seg-bg);
+    color: var(--ios-ink);
+    border: 0;
+    border-radius: 999px;
+    padding: 5px 13px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .lb-close:hover { background: #D1D1D6; }
+  #lb-img {
+    max-width: 90vw;
+    max-height: 82vh;
+    display: block;
+    margin: 0 auto;
+    background: #FFFFFF;
+  }
+
+  @media (max-width: 980px) {
+    .layout {
+      grid-template-columns: minmax(0, 780px);
+      padding: 14px 12px 44px;
+    }
+    .sidebar {
+      position: static;
+      max-height: 240px;
+    }
+    .pdf-sheet { padding: 28px 22px; }
+  }
+  @media (max-width: 600px) {
+    .arch-grid-4 { grid-template-columns: 1fr; }
+    .pdf-sheet { padding: 20px 15px; border-radius: 8px; }
+  }
+  @page {
+    size: A4 portrait;
+    margin: 15mm 16mm;
+  }
+  @media print {
+    html, body { background: #FFFFFF; font-size: 10.5pt; }
+    .topbar, .sidebar, .zoom-badge { display: none !important; }
+    .layout { display: block; max-width: none; padding: 0; margin: 0; }
+    .pdf-sheet {
+      border: 0;
+      box-shadow: none;
+      padding: 0;
+      margin: 0 0 18pt;
+    }
+    .doc-figure, .table-wrap, .math-block { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div>
+      <span class="brand-title">球载三波束相干多普勒测风激光雷达技术报告</span>
+      <span class="brand-sub">算法模型 · 外场盲测 · 辐射定标</span>
+    </div>
+    <div class="controls">
+      <div class="seg-group" role="tablist">
+        <button class="seg-btn active" onclick="switchView('all', this)">全册连读</button>
+        <button class="seg-btn" onclick="switchView('vol1', this)">上篇 · 系统与算法</button>
+        <button class="seg-btn" onclick="switchView('vol2', this)">下篇 · 验证与升级</button>
+        <button class="seg-btn" onclick="switchView('gallery', this)">论文图集 (9)</button>
+      </div>
+      <div class="search-wrap">
+        <input id="qInput" class="search-input" type="search" placeholder="搜索公式、指标或章节…" oninput="runFilter(this.value)" />
+        <span id="qStat" class="search-stat"></span>
+      </div>
+      <button class="pdf-btn" onclick="window.print()">打印 / 存为 PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" aria-label="章节目录">
+    <div class="toc-part">上篇 · 系统与核心算法</div>
+    <a class="toc-link toc-l2" href="#v1-sec-2">1 系统总体设计与实时功率谱获取模型</a>
+<a class="toc-link toc-l3" href="#v1-sec-3">1.1 球载观测体制、系统总体组成与主要技术参数</a>
+<a class="toc-link toc-l3" href="#v1-sec-4">1.2 固定共面三波束观测几何与视线投影性质</a>
+<a class="toc-link toc-l3" href="#v1-sec-5">1.3 三段混合距离门调度、解析噪声增益与非相参累加模型</a>
+<a class="toc-link toc-l2" href="#v1-sec-6">2 变门宽功率谱去噪、二维脉冲匹配滤波与载噪比体系</a>
+<a class="toc-link toc-l3" href="#v1-sec-7">2.1 解析噪声增益均衡与远近静默门联合截尾平滑底噪估计</a>
+<a class="toc-link toc-l3" href="#v1-sec-8">2.2 分段频域匹配滤波与脉冲包络跨门预检测聚合</a>
+<a class="toc-link toc-l3" href="#v1-sec-9">2.3 通用宽带载噪比与匹配滤波检测信噪比定义及门限标定</a>
+<a class="toc-link toc-l2" href="#v1-sec-10">3 在轨自标定、动态运动补偿与三维风场反演方法</a>
+<a class="toc-link toc-l3" href="#v1-sec-11">3.1 在轨零速参考标定与平台三维运动、倾角投影补偿</a>
+<a class="toc-link toc-l3" href="#v1-sec-12">3.2 单帧共面双束缺测几何恢复方法与遮蔽盲测检验</a>
+<a class="toc-link toc-l3" href="#v1-sec-13">3.3 多高度层耦合圆周 Viterbi 方位追踪与正则化风场反演</a>
+    <div class="toc-part">下篇 · 外场实测与升级规划</div>
+    <a class="toc-link toc-l2" href="#v2-sec-2">4 外场飞行实测、同球探空盲测与分 CNR 误差评估</a>
+<a class="toc-link toc-l3" href="#v2-sec-3">4.1 地面基准观测与浙江衢州两次平流层飞球试验概况</a>
+<a class="toc-link toc-l3" href="#v2-sec-4">4.2 全廓线风场与同球 1 Hz GPS 探空、ERA5T 盲测验证</a>
+<a class="toc-link toc-l3" href="#v2-sec-5">4.3 二维时空风场幕布与不同 CNR 区间的风速误差分层评估</a>
+<a class="toc-link toc-l2" href="#v2-sec-6">5 在轨辐射性能稳定性验证与边界层顶逆温锁盖层分析</a>
+<a class="toc-link toc-l3" href="#v2-sec-7">5.1 舱内折转镜面与恒定积分窗地面回波双判据稳定性验证</a>
+<a class="toc-link toc-l3" href="#v2-sec-8">5.2 边界层顶逆温锁盖层欧拉海拔重构、热动力势垒与脉冲去卷积分析</a>
+<a class="toc-link toc-l2" href="#v2-sec-9">6 下一阶段系统升级规划与算法扩展路线</a>
+<a class="toc-link toc-l3" href="#v2-sec-10">6.1 单帧满秩非共面望远镜阵列构型优化设计</a>
+<a class="toc-link toc-l3" href="#v2-sec-11">6.2 伴随双天线组合导航、高频子谱摆动自聚焦与异构处理展望</a>
+    <div class="toc-part">附图索引</div>
+    <a class="toc-link toc-l2" href="#sec-gallery">全套科研配图总览 (9 幅)</a>
+  </aside>
+
+  <main class="content-col" id="mainCol">
+    <article class="pdf-sheet" id="panel-vol1">
+      <h1 id="v1-sec-1">上篇：球载三波束相干多普勒测风激光雷达系统设计与反演算法</h1>
+<h2 id="v1-sec-2">1 系统总体设计与实时功率谱获取模型</h2>
+<h3 id="v1-sec-3">1.1 球载观测体制、系统总体组成与主要技术参数</h3>
+<p>高空自由探空气球载荷工作于平流层低温低压环境（升空高度 18–20 km，外界最低气温约 −79 ℃、气压 50–60 hPa），且受吊舱质量预算、功耗及窄带无线数传速率制约。本系统取消传统地基雷达的机械旋转扫描机构，采用固定三波束下视同轴相干收发与机载全谱直存体制：</p>
+<ul>
+<li>光电相干收发前端：采用 1550.12 nm 保偏全光纤主振功放（MOPA）脉冲激光器，内置 80 MHz 声光移频器（AOM）区分正负多普勒频移，在 5 kHz 重复频率、800 ns 脉宽下并行输出三路窄线宽脉冲光（单脉冲能量 338–360 μJ），经 1 路 200 mm 正下视望远镜与 2 路外倾 <span class="math-inline" role="math">± 15°</span> 的 75 mm 望远镜发射并接收大气气溶胶及地表后向散射光，与本振光混频后由平衡探测器转换为中频电信号。</li>
+<li>片上实时功率谱采集链：双片 14 bit、500 MSPS 模数转换器对三路中频回波同步数字化，经可编程逻辑（PL）在每脉冲 200 μs 周期内切分为覆盖 0–27 km 的 450 个距离门，逐门执行有效样点去均值、512 点非缩放快速傅里叶变换（FFT）及 5,000 次脉冲非相参模平方累加，每秒输出 1 帧三通道完整功率谱。</li>
+<li>机载双介质记录与伴随观测：处理器系统（PS）将每秒完整功率谱无损双写至板载 eMMC 与 MicroSD 存储介质，并经 230 MHz 窄带电台下传状态摘要；吊舱同步搭载 GNSS 与倾角测量单元以及同球 1 Hz GPS 气象探空仪，提供平台位置、姿态与独立温湿压风参考。</li>
+</ul>
+<p>2026 年 10 月外场试验共投入两套同构独立硬件（按硬件递增帧序号区分为设备套 A 与设备套 B，分别执行 10 月 29 日与 10 月 31 日高空飞行及配套地面垂直对天观测）。整机核心物理与信号处理参数汇总于表 1-1。</p>
+<p><strong>表 1-1 球载三波束相干多普勒测风激光雷达核心技术参数</strong></p>
+<div class="table-wrap"><table class="data-table">
+<thead>
+<tr>
+<th style="text-align: left;">分系统</th>
+<th style="text-align: left;">参数名称</th>
+<th style="text-align: left;">指标与配置</th>
+<th style="text-align: left;">物理说明与依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">激光发射与收发光学</td>
+<td style="text-align: left;">工作波长 <span class="math-inline" role="math">λ</span> 与多普勒系数</td>
+<td style="text-align: left;">1550.12 nm，<span class="math-inline" role="math">k<sub>D</sub> = λ/2 = 0.77506<span class="mtext">m/(s</span>·<span class="mtext">MHz)</span></span></td>
+<td style="text-align: left;">人眼安全波段，1 MHz 频移对应 0.775 m/s</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">声光移频与光谱线宽</td>
+<td style="text-align: left;">标称移频 80.0 MHz，实测线宽 2.1 kHz，OSNR 53 dB</td>
+<td style="text-align: left;">偏振消光比 20 dB，保偏慢轴工作</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">脉冲重复频率与脉宽</td>
+<td style="text-align: left;">5 kHz（周期 200 μs），脉宽 <span class="math-inline" role="math">τ<sub>p</sub> = 800<span class="mtext">ns</span></span></td>
+<td style="text-align: left;">脉冲空间半长 <span class="math-inline" role="math">cτ<sub>p</sub>/2 ≈ 120<span class="mtext">m</span></span>，最大无模糊斜距 30 km</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">单脉冲能量与平均功率</td>
+<td style="text-align: left;">三路单脉冲能量 354 / 360 / 338 μJ（平均功率合计 5.26 W）</td>
+<td style="text-align: left;">兼顾中远场相干灵敏度与密闭舱热耗散</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">三波束望远镜口径与指向</td>
+<td style="text-align: left;">中央束 <code>ADC2</code>：Ø200 mm 正下视；两侧束 <code>ADC1/3</code>：Ø75 mm 外倾 <span class="math-inline" role="math">± 15°</span></td>
+<td style="text-align: left;">三光轴共面排布，两侧光窗中心距 420.0 mm</td>
+</tr>
+<tr>
+<td style="text-align: left;">数字化与实时谱估计</td>
+<td style="text-align: left;">模数采样率与量化位数</td>
+<td style="text-align: left;">500 MSPS，14 bit，直流耦合输入</td>
+<td style="text-align: left;">第一奈奎斯特区覆盖 0–250 MHz</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">混合距离门结构</td>
+<td style="text-align: left;">共 450 门：0–3 km（15 m × 200）、3–12 km（60 m × 150）、12–27 km（150 m × 100）</td>
+<td style="text-align: left;">近场高空间过采样定位薄层与地表，中远场匹配脉宽</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">频谱点数与保留通带</td>
+<td style="text-align: left;">512 点非缩放 FFT（<span class="math-inline" role="math">Δ f = 0.9765625<span class="mtext">MHz</span></span>），截取频点 <code>15..142</code>（128 点）</td>
+<td style="text-align: left;">记录通带 14.65–138.67 MHz（带宽 <span class="math-inline" role="math">B<sub><span class="mrm">rec</span></sub> = 125.0<span class="mtext">MHz</span></span>）</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">径向测速量程与网格步进</td>
+<td style="text-align: left;">相对 80 MHz 覆盖 −50.65 至 +45.47 m/s，单频点步进 0.7569 m/s</td>
+<td style="text-align: left;">覆盖平流层高空漂移速度与强风切变动态范围</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">非相参累加与记录速率</td>
+<td style="text-align: left;">片上 64 bit 累加 <span class="math-inline" role="math">N<sub><span class="mrm">acc</span></sub> = 5,000</span> 次脉冲，输出帧率 1.0 Hz</td>
+<td style="text-align: left;">双盘同步记录 <code>float32</code> 全谱（约 2.39 GiB/h）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="v1-sec-4">1.2 固定共面三波束观测几何与视线投影性质</h3>
+<p>建立吊舱右手本体坐标系 <span class="math-inline" role="math">(X<sub>b</sub>, Y<sub>b</sub>, Z<sub>b</sub>)</span>，令 <span class="math-inline" role="math">+Z<sub>b</sub></span> 轴沿中央望远镜名义光轴竖直向下，外倾角 <span class="math-inline" role="math">θ = 15°</span>，光束平面相对本体 <span class="math-inline" role="math">+X<sub>b</sub></span> 轴的方位安装角记为 <span class="math-inline" role="math">α</span>（结构模型名义值 <span class="math-inline" role="math">α = 45°</span>，光窗排布见图 1-1a）。侧束一（<span class="math-inline" role="math">b=1</span>）、中央束（<span class="math-inline" role="math">b=2</span>）与侧束三（<span class="math-inline" role="math">b=3</span>）的单位视线方向矢量为：</p>
+<div class="math-block" role="math"><strong>u</strong><sub>1</sub><sup><span class="mrm">body</span></sup>(α) = <span class="mmatrix"><span class="mbrk">[</span><table class="mmtbl"><tr><td>-<span class="mop">sin</span>θ<span class="mop">cos</span>α</td></tr><tr><td>-<span class="mop">sin</span>θ<span class="mop">sin</span>α</td></tr><tr><td><span class="mop">cos</span>θ</td></tr></table><span class="mbrk">]</span></span>,  &emsp; 
+<strong>u</strong><sub>2</sub><sup><span class="mrm">body</span></sup>(α) = <span class="mmatrix"><span class="mbrk">[</span><table class="mmtbl"><tr><td>0</td></tr><tr><td>0</td></tr><tr><td>1</td></tr></table><span class="mbrk">]</span></span>,  &emsp; 
+<strong>u</strong><sub>3</sub><sup><span class="mrm">body</span></sup>(α) = <span class="mmatrix"><span class="mbrk">[</span><table class="mmtbl"><tr><td><span class="mop">sin</span>θ<span class="mop">cos</span>α</td></tr><tr><td><span class="mop">sin</span>θ<span class="mop">sin</span>α</td></tr><tr><td><span class="mop">cos</span>θ</td></tr></table><span class="mbrk">]</span></span></div>
+<p>将三支视线矢量组成 <span class="math-inline" role="math">3× 3</span> 观测方向矩阵 <span class="math-inline" role="math"><strong>H</strong><sub>0</sub> = [<strong>u</strong><sub>1</sub><sup><span class="mrm">body</span></sup>, <strong>u</strong><sub>2</sub><sup><span class="mrm">body</span></sup>, <strong>u</strong><sub>3</sub><sup><span class="mrm">body</span></sup>]<sup><span class="msf">T</span></sup></span>，其代数结构决定以下三项核心测量性质：</p>
+<ul>
+<li>无模型共面闭合恒等式：三支视线严格共面并满足 <span class="math-inline" role="math"><strong>u</strong><sub>1</sub><sup><span class="mrm">body</span></sup> + <strong>u</strong><sub>3</sub><sup><span class="mrm">body</span></sup> = 2<span class="mop">cos</span> 15°&#8239;<strong>u</strong><sub>2</sub><sup><span class="mrm">body</span></sup> ≈ 1.93185&#8239;<strong>u</strong><sub>2</sub><sup><span class="mrm">body</span></sup></span>。对任意均匀速度场（静止地表或同高度水平均匀风层），三路径向速度恒满足与平台姿态无关的闭合方程 <span class="math-inline" role="math">v<sub>r,1</sub> + v<sub>r,3</sub> = 2<span class="mop">cos</span> 15°&#8239;v<sub>r,2</sub></span>，既提供毫赫兹级零频内检尺，又支持单侧通道缺测时的几何恢复。</li>
+<li>单帧面内可观与旋转合成孔径：<span class="math-inline" role="math"><strong>H</strong><sub>0</sub></span> 的三个奇异值为 <span class="math-inline" role="math">(σ<sub>1</sub>, σ<sub>2</sub>, σ<sub>3</sub>) = (1.6929, 0.3660, 0)</span>，单帧秩为 2，直接测定垂向分量与光束平面内水平风投影 <span class="math-inline" role="math">(v<sub>r,3</sub> - v<sub>r,1</sub>)/(2<span class="mop">sin</span> 15°)</span>；升空过程中吊舱绕悬索自然旋转扫描不同方位角 <span class="math-inline" role="math">β(t)</span>，等效构成连续方位速度显示（VAD）圆锥扫描以重构二维水平风矢量。</li>
+<li>近场镜面区与静默参考门划分：采集窗随激光出光同步开启，第 <code>0..9</code> 门（7.5–142.5 m）及远场第 <code>385..449</code> 门（21–27 km）无大气和地表回波，构成逐帧接收机底噪静默参考区；第 <code>15..28</code> 门（232.5–427.5 m）对应舱内折转镜面定距反射区（用作发射功率与外差效率内控）；自由大气测风统一从第 <code>41</code> 门（斜距 <span class="math-inline" role="math">≥ 615<span class="mtext">m</span></span>）起算以彻底隔离近场杂散峰。</li>
+</ul>
+<figure class="doc-figure"><div class="fig-frame" onclick="openLightbox('figures/fig01_system_geometry_and_gates.png', '图 1-1 三波束下视光窗排布几何与三段变门宽去均值解析噪声响应')"><img src="figures/fig01_system_geometry_and_gates.png" alt="图 1-1 三波束下视光窗排布几何与三段变门宽去均值解析噪声响应" /><span class="zoom-badge">点击查看 300 DPI 原图</span></div><figcaption><strong>图 1-1</strong> 三波束下视光窗排布几何与三段变门宽去均值解析噪声响应</figcaption></figure>
+<h3 id="v1-sec-5">1.3 三段混合距离门调度、解析噪声增益与非相参累加模型</h3>
+<p>为在单脉冲周期内兼顾边界层薄结构定位与中远场相干积分时间，片上流水线采用三段变分辨率非交叠距离门调度（表 1-2）：</p>
+<ul>
+<li>脉宽与近场短门的物理协同：发射端采用 800 ns 长脉冲以保障单脉冲能量与窄傅里叶变换极限线宽；接收端在 0–3 km 采用 100 ns（15 m，50 样点）短门提供约 8 倍空间过采样，用于精确定位地面高程、折转镜面及逆温层顶气溶胶薄层，短门截断引起的频谱展宽由后续频域匹配滤波与脉冲包络纵向聚合补偿。</li>
+<li>距离门中心斜距映射：0 基门号 <span class="math-inline" role="math">g ∈ {0, …, 449}</span> 对应的原始中心斜距 <span class="math-inline" role="math">R<sub>g</sub></span> 为近场 <span class="math-inline" role="math">7.5 + 15g<span class="mtext">m</span></span>（<span class="math-inline" role="math">g ≤ 199</span>）、中程 <span class="math-inline" role="math">3030 + 60(g - 200)<span class="mtext">m</span></span>（<span class="math-inline" role="math">200 ≤ g ≤ 349</span>）与远场 <span class="math-inline" role="math">12075 + 150(g - 350)<span class="mtext">m</span></span>（<span class="math-inline" role="math">g ≥ 350</span>）。</li>
+</ul>
+<p><strong>表 1-2 三段混合距离门采样与频谱处理参数</strong></p>
+<div class="table-wrap"><table class="data-table">
+<thead>
+<tr>
+<th style="text-align: left;">距离分段</th>
+<th style="text-align: center;">门号范围 <span class="math-inline" role="math">g</span></th>
+<th style="text-align: center;">门数</th>
+<th style="text-align: center;">覆盖斜距 (km)</th>
+<th style="text-align: center;">门宽 <span class="math-inline" role="math">Δ R<sub>g</sub></span> (m)</th>
+<th style="text-align: center;">门时宽 <span class="math-inline" role="math">τ<sub>g</sub></span> (ns)</th>
+<th style="text-align: center;">有效样点数 <span class="math-inline" role="math">N<sub>g</sub></span></th>
+<th style="text-align: center;">补零后 FFT 点数</th>
+<th style="text-align: center;">单门主瓣等效谱宽 (MHz)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">近场高分辨段</td>
+<td style="text-align: center;"><code>0..199</code></td>
+<td style="text-align: center;">200</td>
+<td style="text-align: center;">0–3.0</td>
+<td style="text-align: center;">15</td>
+<td style="text-align: center;">100</td>
+<td style="text-align: center;">50</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">~9.8（匹配核 13 点）</td>
+</tr>
+<tr>
+<td style="text-align: left;">中程标准段</td>
+<td style="text-align: center;"><code>200..349</code></td>
+<td style="text-align: center;">150</td>
+<td style="text-align: center;">3.0–12.0</td>
+<td style="text-align: center;">60</td>
+<td style="text-align: center;">400</td>
+<td style="text-align: center;">200</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">~2.5（匹配核 7 点）</td>
+</tr>
+<tr>
+<td style="text-align: left;">远场长积分段</td>
+<td style="text-align: center;"><code>350..449</code></td>
+<td style="text-align: center;">100</td>
+<td style="text-align: center;">12.0–27.0</td>
+<td style="text-align: center;">150</td>
+<td style="text-align: center;">1,000</td>
+<td style="text-align: center;">500</td>
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">~1.2（匹配核 5 点）</td>
+</tr>
+</tbody>
+</table></div>
+<p>每个距离门的 <span class="math-inline" role="math">N<sub>g</sub> ∈ {50, 200, 500}</span> 个有符号样点 <span class="math-inline" role="math">x<sub>g</sub>[n]</span> 先仅在有效样点区间内计算并扣除就近舍入偶均值 <span class="math-inline" role="math">μ<sub>g</sub> = <span class="mop">RNE</span>(<span class="mfrac"><span class="mnum">1</span><span class="mden">N<sub>g</sub></span></span>∑<sub>n=0</sub><sup>N<sub>g</sub>-1</sup> x<sub>g</sub>[n])</span>，尾部补零至 <span class="math-inline" role="math">N<sub><span class="mrm">FFT</span></sub> = 512</span> 点后执行非缩放离散傅里叶变换：</p>
+<div class="math-block" role="math"><span class="maccent">x&#771;</span><sub>g</sub>[n] = <span class="mcases"><span class="mbrace">{</span><table class="mctbl"><tr><td>x<sub>g</sub>[n] - μ<sub>g</sub>,</td><td>0 ≤ n ≤ N<sub>g</sub> - 1</td></tr><tr><td>0,</td><td>N<sub>g</sub> ≤ n ≤ 511</td></tr></table></span>,  &emsp;&emsp;  X<sub>g</sub>[k] = ∑<sub>n=0</sub><sup>511</sup> <span class="maccent">x&#771;</span><sub>g</sub>[n] e<sup>-<span class="mrm">j</span>2π kn / 512</sup></div>
+<p>仅在有效段内去均值避免了直流偏置与矩形窗边缘跳变耦合产生宽带 <span class="math-inline" role="math"><span class="mop">sinc</span></span> 旁瓣泄漏。设前端加性白噪声方差为 <span class="math-inline" role="math">σ<sub>w</sub><sup>2</sup></span>，经上述有效段去均值与 512 点补零 DFT 后，全局频点 <span class="math-inline" role="math">k ∈ {1, …, 511}</span> 处的解析期望噪声功率增益 <span class="math-inline" role="math">G<sub>g</sub>(k) = <strong class="mbb">E</strong>[|X<sub>g</sub>[k]|<sup>2</sup>]/σ<sub>w</sub><sup>2</sup></span> 严格满足（曲线见图 1-1b）：</p>
+<div class="math-block" role="math">G<sub>g</sub>(k) = N<sub>g</sub> - <span class="mfrac"><span class="mnum"><span class="mop">sin</span><sup>2</sup>(π N<sub>g</sub> k / 512)</span><span class="mden">N<sub>g</sub> <span class="mop">sin</span><sup>2</sup>(π k / 512)</span></span></div>
+<p>硬件截取正频通带 <span class="math-inline" role="math">k = 15 + b</span>（局部频点 <span class="math-inline" role="math">b ∈ {0, …, 127}</span>，对应中频 <span class="math-inline" role="math">f<sub>b</sub> = (15+b)Δ f</span>），对 <span class="math-inline" role="math">N<sub><span class="mrm">acc</span></sub> = 5,000</span> 次连续脉冲模平方功率做 64 位无溢出非相参累加，输出单帧功率谱矩阵 <span class="math-inline" role="math">P<sub>c,g</sub>[b] = ∑<sub>m=1</sub><sup>N<sub><span class="mrm">acc</span></sub></sup> |X<sub>c,g</sub><sup>(m)</sup>[15+b]|<sup>2</sup></span>。</p>
+<hr />
+
+<div class="arch-panel" aria-label="全链路信号处理与风场反演框图">
+  <div class="arch-grid-4">
+    <div class="arch-stage">
+      <div class="arch-stage-hdr">1 · 实时采谱与底噪均衡</div>
+      <div class="arch-card">
+        <strong>三段变门宽非缩放 FFT</strong>
+        <p>500 MSPS 数字化，切分 15 / 60 / 150 m 共 450 门，门内去均值后 5,000 脉冲非相参累加</p>
+      </div>
+      <div class="arch-card">
+        <strong>解析增益与静默门底噪</strong>
+        <p>除以解析响应 G<sub>g</sub>(k)，联合近远 75 个静默门截尾均值与 SG 平滑提取通带基底</p>
+      </div>
+    </div>
+    <div class="arch-stage">
+      <div class="arch-stage-hdr">2 · 二维脉冲匹配提峰</div>
+      <div class="arch-card">
+        <strong>800 ns 脉冲跨门预聚合</strong>
+        <p>屏蔽镜面与硬目标后，按 120 m 高斯脉冲包络跨门加权融合，提升弱气溶胶信噪比</p>
+      </div>
+      <div class="arch-card">
+        <strong>分段频域匹配与双门限</strong>
+        <p>100 / 400 / 1000 ns 匹配核卷积 + 抛物线 MLE；以 SNR<sub>det</sub> ≥ 4.6 ∧ CNR ≥ −16.5 dB 控虚警</p>
+      </div>
+    </div>
+    <div class="arch-stage">
+      <div class="arch-stage-hdr">3 · 在轨标定与双束恢复</div>
+      <div class="arch-card">
+        <strong>零频标定与姿态投影补偿</strong>
+        <p>联合静止回波与地面闭合标定 f<sub>0,c</sub>，WGS-84 差分三维速度与倾角矩阵消除平台分量</p>
+      </div>
+      <div class="arch-card">
+        <strong>单帧共面双束缺测补全</strong>
+        <p>利用 v<sub>1</sub> + v<sub>3</sub> = 2cos15°v<sub>2</sub> 恒等式无损恢复单侧云遮挡通道，扩充有效样本</p>
+      </div>
+    </div>
+    <div class="arch-stage">
+      <div class="arch-stage-hdr">4 · 耦合方位追踪与反演</div>
+      <div class="arch-card">
+        <strong>圆周 Viterbi 方位解算</strong>
+        <p>120 状态圆周动态规划融合地面差分多普勒与全廓线面内速度，连续追踪吊舱旋转角 β(t)</p>
+      </div>
+      <div class="arch-card">
+        <strong>Huber 正则化风场重构</strong>
+        <p>输出 50 m 垂直廓线与 60 s × 150 m 二维风场幕布，同步开展辐射稳定性与逆温层去卷积分析</p>
+      </div>
+    </div>
+  </div>
+  <div class="arch-caption"><strong>框图 1</strong> 球载三波束相干多普勒测风激光雷达信号处理与三维风场反演全链路流程</div>
+</div>
+
+<h2 id="v1-sec-6">2 变门宽功率谱去噪、二维脉冲匹配滤波与载噪比体系</h2>
+<h3 id="v1-sec-7">2.1 解析噪声增益均衡与远近静默门联合截尾平滑底噪估计</h3>
+<p>由于三段距离门有效样点数 <span class="math-inline" role="math">N<sub>g</sub></span> 相差达 10 倍，原始功率谱在 3 km（<span class="math-inline" role="math">g=200</span>）与 12 km（<span class="math-inline" role="math">g=350</span>）分段交界处存在 <span class="math-inline" role="math">6.02<span class="mtext">dB</span></span> 与 <span class="math-inline" role="math">3.98<span class="mtext">dB</span></span> 的固有增益台阶，且接收机模拟链路通带响应并非理想平坦。频谱预处理通过三步精确剥离接收机本底噪声：</p>
+<ul>
+<li>单位样点噪声尺度均衡：将每帧每通道各距离门原始功率谱除以第 1.3 节导出的解析噪声功率增益，得到尺度统一的归一化功率谱 <span class="math-inline" role="math"><span class="maccent">P&#771;</span><sub>c,g</sub>[b] = P<sub>c,g</sub>[b] / G<sub>g</sub>(15 + b)</span>，从数学根源上消除门宽切换台阶与低频端去均值滚降弯曲。</li>
+<li>远近静默门自适应筛除与截尾均值：联合同帧同通道近场镜面前静默门 <span class="math-inline" role="math">g ∈ [0, 9]</span> 与远场 500 点宽静默门 <span class="math-inline" role="math">g ∈ [385, 449]</span> 共 75 个候选门；先按通带总能量四分位距判据 <span class="math-inline" role="math">|E<sub>g</sub> - <span class="mop">med</span>(E)| ≤ 2.2&#8239;<span class="mrm">IQR</span>(E)</span> 自动剔除远场偶发高空地面或高云散射门，再在每个频点 <span class="math-inline" role="math">b</span> 上跨保留静默门求取上下各去 20% 的截尾均值 <span class="math-inline" role="math"><span class="maccent">B&#770;</span><sub>c</sub><sup><span class="mrm">raw</span></sup>[b]</span>。</li>
+<li>通带 Savitzky–Golay 平滑与零均值残差构造：对 <span class="math-inline" role="math"><span class="maccent">B&#770;</span><sub>c</sub><sup><span class="mrm">raw</span></sup>[b]</span> 施加 5 点二次多项式卷积平滑（权重 <span class="math-inline" role="math">[-3, 12, 17, 12, -3]/35</span>）抑制残余单频点窄带射频毛刺，获得光滑通带底噪包络 <span class="math-inline" role="math"><span class="maccent">B&#770;</span><sub>c</sub>[b]</span>（图 2-1a），并求取保留正负号的零均值线性净信号谱：</li>
+</ul>
+<div class="math-block" role="math">Δ <span class="maccent">P&#771;</span><sub>c,g</sub>[b] = <span class="maccent">P&#771;</span><sub>c,g</sub>[b] - <span class="maccent">B&#770;</span><sub>c</sub>[b]</div>
+<p>保留单频点随机负波动不作截零处理，保证无回波区跨频点与跨距离门线性积分的数学期望严格为零。全航次抽样复核表明，联合远场 500 点宽静默门与通带平滑后，三通道相邻帧底噪估计相对波动均方降至单窄门均值法的 <span class="math-inline" role="math">1/4.5</span> 至 <span class="math-inline" role="math">1/11.3</span>。</p>
+<h3 id="v1-sec-8">2.2 分段频域匹配滤波与脉冲包络跨门预检测聚合</h3>
+<p>相干激光雷达单脉冲回波服从瑞利散斑指数统计，即便累加 5,000 次脉冲，100 ns 短门截断展宽后的平顶谱包络上仍叠加散斑残余起伏，直接取单频点最大值易产生数兆赫兹的随机跳频。算法在距离—频率二维空间执行脉冲匹配处理：</p>
+<ul>
+<li>硬目标保护与 800 ns 脉冲包络跨门预检测聚合：面向自由大气气溶胶测风（<span class="math-inline" role="math">g ≥ 41</span>），先对单门宽带信噪比高于 <span class="math-inline" role="math">+10<span class="mtext">dB</span></span> 的强硬目标门（地面或浓密云底）及其前后 <span class="math-inline" role="math">± 3</span> 门建立隔离掩膜防止能量串扰；随后沿斜距维用匹配 800 ns 激光脉冲空间长度（半高全宽约 120 m，<span class="math-inline" role="math">σ<sub>R</sub> ≈ 51<span class="mtext">m</span></span>）的高斯包络权重 <span class="math-inline" role="math">w<sub>R</sub>[Δ g]</span> 对净谱做预检测加权融合（近场 15 m 段取 <span class="math-inline" role="math">± 4</span> 门共 9 门加权，中程 60 m 段取 <span class="math-inline" role="math">± 1</span> 门共 3 门加权）：</li>
+</ul>
+<div class="math-block" role="math">Δ <span class="maccent">P&#771;</span><sub>c,g</sub><sup><span class="mrm">air</span></sup>[b] = <span class="mfrac"><span class="mnum">∑<sub>Δ g</sub> w<sub>R</sub>[Δ g]&#8239;Δ <span class="maccent">P&#771;</span><sub>c,g+Δ g</sub>[b]</span><span class="mden">∑<sub>Δ g</sub> w<sub>R</sub>[Δ g]</span></span></div>
+<ul>
+<li>三段自适应频域匹配滤波卷积：针对三段门宽各自的理论信号谱包络，分别构造总和归一化的对称频域匹配核 <span class="math-inline" role="math">h<sub>s</sub>[m]</span>（<span class="math-inline" role="math">|m| ≤ K<sub>s</sub></span>）：近场段（<span class="math-inline" role="math">s=0, K<sub>0</sub>=6</span>，13 频点）采用矩形截断理论谱核 <span class="math-inline" role="math">h<sub>0</sub>[m] ∝ <span class="mop">sinc</span><sup>2</sup>(0.10<span class="mtext">μs</span>· mΔ f)</span>；中程段（<span class="math-inline" role="math">s=1, K<sub>1</sub>=3</span>，7 频点）与远场段（<span class="math-inline" role="math">s=2, K<sub>2</sub>=2</span>，5 频点）采用匹配门窗与激光脉宽卷积展宽的高斯谱核，计算频域互相关响应 <span class="math-inline" role="math">M<sub>c,g</sub>[b] = ∑<sub>m=-K<sub>s</sub></sub><sup>K<sub>s</sub></sup> h<sub>s</sub>[m]&#8239;Δ <span class="maccent">P&#771;</span><sub>c,g</sub><sup><span class="mrm">air</span></sup>[b+m]</span>。</li>
+<li>抛物线最大似然亚频点细化：在有效多普勒搜索带 <span class="math-inline" role="math">b ∈ [26, 107]</span>（对应 40.0–119.1 MHz）内定位相关主峰 <span class="math-inline" role="math">b<sup>⋆</sup> = <span class="mop">arg</span><span class="mop">max</span><sub>b</sub> M<sub>c,g</sub>[b]</span>，利用光滑相关曲面峰值邻域三点 <span class="math-inline" role="math">(M<sub>b<sup>⋆</sup>-1</sub>, M<sub>b<sup>⋆</sup></sub>, M<sub>b<sup>⋆</sup>+1</sub>)</span> 做二次插值导出连续多普勒中心频率（实测弱回波提峰过程见图 2-1b）：</li>
+</ul>
+<div class="math-block" role="math"><span class="maccent">f&#770;</span><sub>c,g</sub> = (15 + b<sup>⋆</sup> + <span class="mfrac"><span class="mnum">M<sub>b<sup>⋆</sup>+1</sub> - M<sub>b<sup>⋆</sup>-1</sub></span><span class="mden">2(2M<sub>b<sup>⋆</sup></sub> - M<sub>b<sup>⋆</sup>-1</sub> - M<sub>b<sup>⋆</sup>+1</sub>)</span></span>)Δ f</div>
+<p>对于需要保持原生 15 m 垂直空间分辨率的地面测距、折转镜面监测与逆温薄层去卷积分析，则不对距离维做跨门聚合，直接对单门净谱 <span class="math-inline" role="math">Δ <span class="maccent">P&#771;</span><sub>c,g</sub>[b]</span> 施加同套频域匹配滤波提峰。</p>
+<h3 id="v1-sec-9">2.3 通用宽带载噪比与匹配滤波检测信噪比定义及门限标定</h3>
+<p>遵循脉冲相干多普勒激光雷达国际通用规范（Frehlich &amp; Yadlowsky, 1994；ISO 28902-2），严格区分表征物理后向散射强度的宽带载噪比与决定弱峰检出置信度的累加后检测信噪比：</p>
+<ul>
+<li>宽带载噪比 <span class="math-inline" role="math"><span class="mrm">CNR</span></span>（参考带宽 <span class="math-inline" role="math">B<sub><span class="mrm">rec</span></sub> = 125.0<span class="mtext">MHz</span></span>）：定义为信号有效支撑带 <span class="math-inline" role="math">[-K<sub>s</sub>, +K<sub>s</sub>]</span> 内积分净信号功率与整个 128 频点记录通带总底噪功率之比：</li>
+</ul>
+<div class="math-block" role="math"><span class="mrm">CNR</span><sub>c,g</sub> = 10<span class="mop">log</span><sub>10</sub>(<span class="mfrac"><span class="mnum">∑<sub>m=-K<sub>s</sub></sub><sup>K<sub>s</sub></sup> Δ <span class="maccent">P&#771;</span><sub>c,g</sub>[b<sup>⋆</sup> + m]</span><span class="mden">∑<sub>b=0</sub><sup>127</sup> <span class="maccent">B&#770;</span><sub>c</sub>[b]</span></span>)  &emsp;  (<span class="mtext">dB</span>,   B<sub><span class="mrm">rec</span></sub> = 125.0<span class="mtext">MHz</span>)</div>
+<ul>
+<li>跨门宽连续性与带宽换算关系：宽带 <span class="math-inline" role="math"><span class="mrm">CNR</span></span> 分母固定为接收通带总散粒噪声功率，跨 15 / 60 / 150 m 分段物理量纲严格连续；换算至 50 MHz 商用常见带宽时数值相应高出 <span class="math-inline" role="math">3.98<span class="mtext">dB</span></span>，折算至三段信号自身匹配带宽 <span class="math-inline" role="math">[-K<sub>s</sub>, +K<sub>s</sub>]</span> 时实测中位增益差分别为 <span class="math-inline" role="math">+10.05<span class="mtext">dB</span></span>、<span class="math-inline" role="math">+12.75<span class="mtext">dB</span></span> 与 <span class="math-inline" role="math">+14.20<span class="mtext">dB</span></span>。</li>
+<li>匹配滤波峰值检测信噪比 <span class="math-inline" role="math"><span class="mrm">SNR</span><sub><span class="mrm">det</span></sub></span>：定义为匹配滤波相关主峰高度与同门信号主瓣外（<span class="math-inline" role="math">|b - b<sup>⋆</sup>| &gt; K<sub>s</sub> + 2</span>）离峰背景相关起伏均方根之比：</li>
+</ul>
+<div class="math-block" role="math"><span class="mrm">SNR</span><sub><span class="mrm">det</span>,c,g</sub> = <span class="mfrac"><span class="mnum">M<sub>c,g</sub>[b<sup>⋆</sup>]</span><span class="mden"><span class="msqrt">√<span class="msqrtbody"><span class="mfrac"><span class="mnum">1</span><span class="mden">|Ω<sub><span class="mrm">off</span></sub>|</span></span> ∑<sub>b ∈ Ω<sub><span class="mrm">off</span></sub></sub> M<sub>c,g</sub><sup>2</sup>[b]</span></span></span></span></div>
+<p>经过 5,000 次脉冲累加与底噪扣除后，弱回波是否发生随机失锁取决于峰值相对残余底噪起伏标准差的倍数，因此 <span class="math-inline" role="math"><span class="mrm">SNR</span><sub><span class="mrm">det</span></sub></span> 构成跨三段变门宽严格统一的恒虚警率（CFAR）检测统计量。</p>
+<figure class="doc-figure"><div class="fig-frame" onclick="openLightbox('figures/fig02_spectral_matching_and_cnr_threshold.png', '图 2-1 通带底噪包络、二维脉冲匹配滤波提峰、纯噪声虚警率标定与三波束闭合误差相变曲线')"><img src="figures/fig02_spectral_matching_and_cnr_threshold.png" alt="图 2-1 通带底噪包络、二维脉冲匹配滤波提峰、纯噪声虚警率标定与三波束闭合误差相变曲线" /><span class="zoom-badge">点击查看 300 DPI 原图</span></div><figcaption><strong>图 2-1</strong> 通带底噪包络、二维脉冲匹配滤波提峰、纯噪声虚警率标定与三波束闭合误差相变曲线</figcaption></figure>
+<p>利用两次飞行上升段远场无回波静默区（21–27 km，合计 740,850 个纯噪声门样本）与全廓线 120,680 组无预筛同层三波束样本对检出门限开展实测标定（图 2-1c、d 与表 2-1）：</p>
+<ul>
+<li>纯噪声虚警抑制：当仅取 <span class="math-inline" role="math"><span class="mrm">SNR</span><sub><span class="mrm">det</span></sub> ≥ 3.5</span> 时，远场纯噪声单门虚警率达 2.88%–6.32%；提高至 <span class="math-inline" role="math"><span class="mrm">SNR</span><sub><span class="mrm">det</span></sub> ≥ 4.6</span> 后，29 日与 31 日单门纯噪声虚警率分别压低至 0.59% 与 0.68%，配合同高度层至少两束同时命中条件，随机噪声联合虚警率低于 <span class="math-inline" role="math">10<sup>-4</sup></span>。</li>
+<li>Cramér–Rao 相变拐点验证：同层三波束共面闭合残差 <span class="math-inline" role="math">ε<sub><span class="mrm">clos</span></sub> = <span class="mfrac"><span class="mnum">1</span><span class="mden">2</span></span>(v<sub>1</sub> + v<sub>3</sub>) - <span class="mop">cos</span> 15°&#8239;v<sub>2</sub></span> 完全不依赖外部风场。实测显示，当 <span class="math-inline" role="math"><span class="mrm">CNR</span> &lt; -24<span class="mtext">dB</span></span> 时估计器跌入随机噪声尖峰失锁区，闭合均方根误差跃升至 0.52–1.41 m/s；越过相变拐点进入 <span class="math-inline" role="math"><span class="mrm">CNR</span> ≥ -16.5<span class="mtext">dB</span></span> 区间后，两航次闭合 RMSE 全面收敛至 0.092–0.126 m/s（表 2-1）。据此确立大气有效观测联合判据为 <span class="math-inline" role="math"><span class="mrm">SNR</span><sub><span class="mrm">det</span></sub> ≥ 4.6 ∧ <span class="mrm">CNR</span> ≥ -16.5<span class="mtext">dB</span></span>。</li>
+</ul>
+<p><strong>表 2-1 不同宽带 CNR 区间下三波束同层共面闭合残差实测统计（上升段全样本无预筛）</strong></p>
+<div class="table-wrap"><table class="data-table">
+<thead>
+<tr>
+<th style="text-align: center;">宽带 CNR 区间 (dB, <span class="math-inline" role="math">B<sub><span class="mrm">rec</span></sub>=125<span class="mtext">MHz</span></span>)</th>
+<th style="text-align: center;">2026-10-29 样本组数</th>
+<th style="text-align: center;">2026-10-29 闭合 RMSE (m/s)</th>
+<th style="text-align: center;">2026-10-31 样本组数</th>
+<th style="text-align: center;">2026-10-31 闭合 RMSE (m/s)</th>
+<th style="text-align: left;">所处统计工作区</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><span class="math-inline" role="math">[-28.0, -24.0)</span></td>
+<td style="text-align: center;">2,946</td>
+<td style="text-align: center;">0.555</td>
+<td style="text-align: center;">10,558</td>
+<td style="text-align: center;">0.523</td>
+<td style="text-align: left;">散斑噪声失锁过渡区</td>
+</tr>
+<tr>
+<td style="text-align: center;"><span class="math-inline" role="math">[-24.0, -21.0)</span></td>
+<td style="text-align: center;">3,167</td>
+<td style="text-align: center;">0.311</td>
+<td style="text-align: center;">9,600</td>
+<td style="text-align: center;">0.199</td>
+<td style="text-align: left;">弱信号临界收敛区</td>
+</tr>
+<tr>
+<td style="text-align: center;"><span class="math-inline" role="math">[-21.0, -19.0)</span></td>
+<td style="text-align: center;">2,827</td>
+<td style="text-align: center;">0.181</td>
+<td style="text-align: center;">5,885</td>
+<td style="text-align: center;">0.148</td>
+<td style="text-align: left;">脉冲聚合弱回波可用区</td>
+</tr>
+<tr>
+<td style="text-align: center;"><span class="math-inline" role="math">[-19.0, -16.5)</span></td>
+<td style="text-align: center;">3,868</td>
+<td style="text-align: center;">0.103</td>
+<td style="text-align: center;">7,162</td>
+<td style="text-align: center;">0.133</td>
+<td style="text-align: left;">近门限平稳过渡区</td>
+</tr>
+<tr>
+<td style="text-align: center;"><span class="math-inline" role="math">[-16.5, -12.5)</span></td>
+<td style="text-align: center;">4,856</td>
+<td style="text-align: center;">0.097</td>
+<td style="text-align: center;">10,016</td>
+<td style="text-align: center;">0.111</td>
+<td style="text-align: left;">正式采纳有效测风区</td>
+</tr>
+<tr>
+<td style="text-align: center;"><span class="math-inline" role="math">[-12.5, -5.0)</span></td>
+<td style="text-align: center;">8,048</td>
+<td style="text-align: center;">0.097</td>
+<td style="text-align: center;">12,053</td>
+<td style="text-align: center;">0.105</td>
+<td style="text-align: left;">高信噪比渐近精度区</td>
+</tr>
+<tr>
+<td style="text-align: center;"><span class="math-inline" role="math">[-5.0, +4.0)</span></td>
+<td style="text-align: center;">6,357</td>
+<td style="text-align: center;">0.123</td>
+<td style="text-align: center;">6,102</td>
+<td style="text-align: center;">0.100</td>
+<td style="text-align: left;">强散射层渐近精度区</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="v1-sec-10">3 在轨自标定、动态运动补偿与三维风场反演方法</h2>
+<h3 id="v1-sec-11">3.1 在轨零速参考标定与平台三维运动、倾角投影补偿</h3>
+<p>声光移频器受射频源频偏与温漂影响，各通道真实零多普勒中频 <span class="math-inline" role="math">f<sub>0,c</sub></span> 与标称 80.000 MHz 存在亚兆赫兹级固定偏置。算法完全基于机载自身观测实现分设备在轨标定与动态补偿：</p>
+<ul>
+<li>时钟配准与零频自标定：利用低倾角时段中央束强地面回波多普勒频移与 WGS-84 经纬高中心差分垂向速度 <span class="math-inline" role="math">v<sub>U</sub>(t)</span> 的动态起伏相关性对齐雷达与导航时标，并在奇数公里高度训练箱内联合静止近场窄峰、中央束对地垂速投影及三束地面共面闭合方程求解三通道零频 <span class="math-inline" role="math">f<sub>0,c</sub></span> 与静态水平倾角零偏（设备套 A 标定零频为 79.464–79.734 MHz，设备套 B 为 79.602–79.655 MHz）。</li>
+<li>留出集独立检验：在未参与拟合的偶数公里高度检验箱上，29 日与 31 日上升段运动补偿后中央束对静止地面的径向速度残差分别为 <span class="math-inline" role="math">+0.06 ± 0.20<span class="mtext">m/s</span></span> 与 <span class="math-inline" role="math">-0.03 ± 0.31<span class="mtext">m/s</span></span>（概率密度分布见图 3-1a），三波束地面共面闭合残差 RMSE 分别仅为 <span class="math-inline" role="math">0.028<span class="mtext">m/s</span></span> 与 <span class="math-inline" role="math">0.037<span class="mtext">m/s</span></span>。</li>
+<li>地理系视线旋转与垂向运动扣除：设校准零偏后的横滚角为 <span class="math-inline" role="math">φ(t)</span>、俯仰角为 <span class="math-inline" role="math">ϑ(t)</span>，瞬时光束平面地理方位角（由正北顺时针计）为 <span class="math-inline" role="math">β(t)</span>，将本体视线矢量经欧拉旋转映射至当地东北天（ENU）坐标系得到单位下视矢量 <span class="math-inline" role="math"><strong>d</strong><sub>b</sub>(t)</span>（向下分量为 <span class="math-inline" role="math">d<sub>b,<span class="mrm">dn</span></sub>(t) &gt; 0</span>）。扣除已知平台垂向速度投影后，第 <span class="math-inline" role="math">j</span> 帧第 <span class="math-inline" role="math">b</span> 束在海拔层 <span class="math-inline" role="math">z<sub>m</sub> = H<sub><span class="mrm">MSL</span></sub>(t<sub>j</sub>) - (R<sub>g</sub> - R<sub>0,b</sub>)d<sub>b,<span class="mrm">dn</span></sub>(t<sub>j</sub>)</span> 处的观测速度量 <span class="math-inline" role="math">q<sub>b</sub>(t<sub>j</sub>, z<sub>m</sub>)</span> 满足统一观测方程：</li>
+</ul>
+<div class="math-block" role="math">q<sub>b</sub>(t<sub>j</sub>, z<sub>m</sub>) = (<span class="maccent">f&#770;</span><sub>b,g</sub> - f<sub>0,b</sub>)k<sub>D</sub> + d<sub>b,<span class="mrm">dn</span></sub>(t<sub>j</sub>)v<sub>U</sub>(t<sub>j</sub>) = <strong>d</strong><sub>b,h</sub>(β<sub>j</sub>)·(<strong>v</strong><sub><span class="mrm">plat</span>,h</sub>(t<sub>j</sub>) - <strong>w</strong><sub>h</sub>(z<sub>m</sub>, t<sub>j</sub>)) + d<sub>b,<span class="mrm">dn</span></sub>(t<sub>j</sub>)w(z<sub>m</sub>, t<sub>j</sub>)</div>
+<p>其中 <span class="math-inline" role="math"><strong>v</strong><sub><span class="mrm">plat</span>,h</sub> = (v<sub>E</sub>, v<sub>N</sub>)<sup><span class="msf">T</span></sup></span> 为平台水平移速，<span class="math-inline" role="math"><strong>w</strong><sub>h</sub> = (u, v)<sup><span class="msf">T</span></sup></span> 与 <span class="math-inline" role="math">w</span> 分别为待求大气东向、北向水平风速与向上垂直风速。</p>
+<h3 id="v1-sec-12">3.2 单帧共面双束缺测几何恢复方法与遮蔽盲测检验</h3>
+<p>高空下视过程中，三支斜束在远距离穿过不同水平位置的碎云或气溶胶非均匀团块时，常出现单侧通道局部消光低于门限的情形。利用共面三波束严格满足的线性几何约束，可在同帧同高度层任意两束通过质控时直接代数恢复缺失的第三束观测速度：</p>
+<div class="math-block" role="math"><span class="maccent">q&#770;</span><sub>2</sub> = <span class="mfrac"><span class="mnum">q<sub>1</sub> + q<sub>3</sub></span><span class="mden">2<span class="mop">cos</span> 15°</span></span>,  &emsp;&emsp;  <span class="maccent">q&#770;</span><sub>1</sub> = 2<span class="mop">cos</span> 15°&#8239;q<sub>2</sub> - q<sub>3</sub>,  &emsp;&emsp;  <span class="maccent">q&#770;</span><sub>3</sub> = 2<span class="mop">cos</span> 15°&#8239;q<sub>2</sub> - q<sub>1</sub></div>
+<p>在实际质控与权重分配中执行两项规则（盲测恢复精度见图 3-1b）：</p>
+<ul>
+<li>三束内检与双束降权：三束同时有效层施加共面内检判据 <span class="math-inline" role="math">|<span class="mfrac"><span class="mnum">1</span><span class="mden">2</span></span>(q<sub>1</sub> + q<sub>3</sub>) - <span class="mop">cos</span> 15°&#8239;q<sub>2</sub>| ≤ 1.35<span class="mtext">m/s</span></span> 剔除局部云团非均匀离群点；仅双束有效层在代数恢复后乘以误差传播权重折减因子 <span class="math-inline" role="math">0.65</span>。</li>
+<li>全航次遮蔽盲测精度：在两航次全部三束有效大气样本上人为隐去单束核验，双侧束恢复中央束的 RMSE 仅为 0.11 m/s，中央加单侧恢复另一侧束的 RMSE 为 0.20–0.21 m/s，<span class="math-inline" role="math">± 0.5<span class="mtext">m/s</span></span> 内命中率超过 96%。</li>
+</ul>
+<figure class="doc-figure"><div class="fig-frame" onclick="openLightbox('figures/fig03_inflight_calibration_and_completion.png', '图 3-1 在轨地面零速残差分布、单帧双束恢复盲测 CDF 与圆周 Viterbi 方位速度投影追踪')"><img src="figures/fig03_inflight_calibration_and_completion.png" alt="图 3-1 在轨地面零速残差分布、单帧双束恢复盲测 CDF 与圆周 Viterbi 方位速度投影追踪" /><span class="zoom-badge">点击查看 300 DPI 原图</span></div><figcaption><strong>图 3-1</strong> 在轨地面零速残差分布、单帧双束恢复盲测 CDF 与圆周 Viterbi 方位速度投影追踪</figcaption></figure>
+<h3 id="v1-sec-13">3.3 多高度层耦合圆周 Viterbi 方位追踪与正则化风场反演</h3>
+<p>先构造与垂直风及公共频偏解耦的两类面内速度观测量（设 <span class="math-inline" role="math"><strong>e</strong><sub>∥</sub>(β) = (<span class="mop">sin</span>β, <span class="mop">cos</span>β)<sup><span class="msf">T</span></sup></span> 为光束平面水平单位矢量）：</p>
+<ul>
+<li>大气面内差分多普勒：<span class="math-inline" role="math">Δ q(t<sub>j</sub>, z<sub>m</sub>) = (q<sub>3</sub>(t<sub>j</sub>, z<sub>m</sub>) - q<sub>1</sub>(t<sub>j</sub>, z<sub>m</sub>))/(2<span class="mop">sin</span> 15°)</span>。</li>
+<li>地面面内差分多普勒：<span class="math-inline" role="math">s<sub><span class="mrm">gnd</span></sub>(t<sub>j</sub>) = (v<sub><span class="mrm">gnd</span>,h,3</sub>(t<sub>j</sub>) - v<sub><span class="mrm">gnd</span>,h,1</sub>(t<sub>j</sub>))/(2<span class="mop">sin</span> 15°) = <strong>e</strong><sub>∥</sub>(β<sub>j</sub>)·<strong>v</strong><sub><span class="mrm">plat</span>,h</sub>(t<sub>j</sub>)</span>。</li>
+</ul>
+<p>在不读取任何外部探空或再分析风场的条件下，联合求解连续方位序列 <span class="math-inline" role="math">{β<sub>j</sub>}</span> 与全廓线风场：</p>
+<ul>
+<li>圆周状态空间 Viterbi 动态规划追踪：将单位圆周 <span class="math-inline" role="math">[0°, 360°)</span> 均匀离散为 <span class="math-inline" role="math">K = 120</span> 个方位状态（步进 <span class="math-inline" role="math">3°</span>），联合同帧地面差分多普勒残差与 0.62–5.5 km 全部有效高度层的大气面内投影残差构造状态代价函数，并施加相邻秒角速度平滑转移惩罚求解全局最优路径（图 3-1c 展示重构投影对实测地面差分多普勒高频旋转振荡的精确锁定）：</li>
+</ul>
+<div class="math-block" role="math"><span class="mop">min</span><sub>{β<sub>j</sub>}</sub> ∑<sub>j</sub> [ γ<sub><span class="mrm">gnd</span></sub>(s<sub><span class="mrm">gnd</span></sub>(t<sub>j</sub>) - <strong>e</strong><sub>∥</sub>(β<sub>j</sub>)·<strong>v</strong><sub><span class="mrm">plat</span>,h</sub>(t<sub>j</sub>))<sup>2</sup> + ∑<sub>m ∈ <em>M</em><sub>j</sub></sub> w<sub>j,m</sub>(<strong>e</strong><sub>∥</sub>(β<sub>j</sub>)·(<strong>v</strong><sub><span class="mrm">plat</span>,h</sub>(t<sub>j</sub>) - <strong>w</strong><sub>h</sub>(z<sub>m</sub>)) - Δ q<sub>j,m</sub>)<sup>2</sup> + λ<sub>β</sub> d<sub><strong class="mbb">S</strong><sup>1</sup></sub><sup>2</sup>(β<sub>j</sub>, β<sub>j-1</sub>) ]</div>
+<ul>
+<li>准直线航迹下的镜像分支消歧：当气球航迹发生自然转向（如 10 月 29 日航次）时，仅凭地面与多层大气内部残差即可唯一锁定真实方位分支；当气球全程近似沿单一方向直线漂移（如 10 月 31 日向东直飞）时，关于航迹对称的两条镜像方位轨迹具有相近的内部代价（对应水平风速模长差值仅 <span class="math-inline" role="math">0.008<span class="mtext">m/s</span></span>），算法自动引入平台自身随流平均漂移矢量与反演风场内积为正的物理条件选定真实风向分支。</li>
+<li>正则化一维全廓线、二维时空幕布与倾角修正垂直风求解：固定最优方位序列 <span class="math-inline" role="math">{<span class="maccent">β&#770;</span><sub>j</sub>}</span> 后，在 50 m 垂直网格上通过带一阶垂向粗糙度正则化的迭代重加权 Huber 最小二乘解算全廓线平均风 <span class="math-inline" role="math"><span class="maccent"><strong>w</strong>&#770;</span><sub>h</sub>(z<sub>m</sub>)</span>；进而按 60 s × 150 m 滑动时空窗口（要求方位角分布设计矩阵条件数 <span class="math-inline" role="math">κ<sub>2<span class="mrm">D</span></sub> ≤ 5.5</span>）重构二维时间—高度水平风场 <span class="math-inline" role="math"><span class="maccent"><strong>w</strong>&#770;</span><sub>h</sub>(z, t)</span>，并在低倾角帧（合成倾角 <span class="math-inline" role="math">≤ 5.5°</span>）上精确扣除水平风对准天底中央束的倾角串扰投影 <span class="math-inline" role="math"><strong>d</strong><sub>2,h</sub>(<span class="maccent">β&#770;</span><sub>j</sub>)·<span class="maccent"><strong>w</strong>&#770;</span><sub>h</sub></span>，导出倾角修正后的近垂直速度剖面 <span class="math-inline" role="math"><span class="maccent">w&#770;</span>(z, t)</span>。</li>
+</ul>
+    </article>
+
+    <article class="pdf-sheet" id="panel-vol2">
+      <h1 id="v2-sec-1">下篇：外场飞行实测验证、辐射性能定标与系统升级路线</h1>
+<h2 id="v2-sec-2">4 外场飞行实测、同球探空盲测与分 CNR 误差评估</h2>
+<h3 id="v2-sec-3">4.1 地面基准观测与浙江衢州两次平流层飞球试验概况</h3>
+<p>放球前系统依次完成了实验室 30.07 h 温循烤机（累计落盘 108,018 帧零错）、系留联调及地面垂直对天观测；两次夜间平流层自由飞球试验于浙江衢州放球场（28.997°N，118.894°E）实施（图 4-1，表 4-1）：</p>
+<ul>
+<li>飞行剖面与环境包线：10 月 29 日航次（设备套 A）向东南漂移，经历上升、约 19.2 km 下平流层平飘（30 min）与下降三阶段，最高 GPS 高度 19.44 km；10 月 31 日航次（设备套 B）向东漂移，升至 18.11 km 顶点后直接切伞下降。两航次对流层顶附近环境气温均低至约 −79 ℃，机上累计无损回收 11,810 帧原始功率谱（8.21 GB）。</li>
+<li>机载热保护与连续性表现：29 日因放球前地面保温状态下提前开光等待时间较长，平飘末段内部温度升至 70.05 ℃ 触发 8 次过温保护并均在降温后秒级自动恢复；31 日规范放球前地面开光时长后，全程单段连续采集零中断。</li>
+<li>地面垂直对天口径实测结论：对比 10 月 22 日傍晚、10 月 25 日夜间与 10 月 31 日晴天地面垂直对天数据（图 4-1c），75 mm 侧束与 200 mm 中央束在 0.65–5.5 km 大气边界层与自由对流层内的宽带 <span class="math-inline" role="math"><span class="mrm">CNR</span></span> 处于同一水平（1–3 km 近中场 75 mm 侧束高出 2–6 dB）。受有限共轭焦距波前曲率匹配与大气湍流相干口径制约，75 mm 轻量化望远镜在主力测风高度层具备与 200 mm 主镜相当的相干探测灵敏度。</li>
+</ul>
+<p><strong>表 4-1 浙江衢州两次夜间平流层飞球试验运行与数据回收汇总</strong></p>
+<div class="table-wrap"><table class="data-table">
+<thead>
+<tr>
+<th style="text-align: left;">统计指标</th>
+<th style="text-align: left;">2026-10-29 航次（设备套 A）</th>
+<th style="text-align: left;">2026-10-31 航次（设备套 B）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">主飞行记录窗口（北京时间）</td>
+<td style="text-align: left;">20:53:20–22:38:44（历时 105.4 min）</td>
+<td style="text-align: left;">21:16:10–22:50:30（历时 94.3 min）</td>
+</tr>
+<tr>
+<td style="text-align: left;">最高平台 GPS 海拔高度与最低气温</td>
+<td style="text-align: left;">19.44 km，环境最低气温 −78.9 ℃</td>
+<td style="text-align: left;">18.11 km，环境最低气温 −78.6 ℃</td>
+</tr>
+<tr>
+<td style="text-align: left;">飞行阶段与采集连续性</td>
+<td style="text-align: left;">上升 + 19.2 km 平飘 + 下降；后段 8 次过温保护并均自动恢复</td>
+<td style="text-align: left;">上升 + 顶点直接切伞下降；全程连续无间断</td>
+</tr>
+<tr>
+<td style="text-align: left;">主窗口完整功率谱帧数与存储体积</td>
+<td style="text-align: left;">6,161 帧（4.28 GB），双盘写入 0 损坏</td>
+<td style="text-align: left;">5,649 帧（3.93 GB），双盘写入 0 损坏</td>
+</tr>
+<tr>
+<td style="text-align: left;">上升段秒级有效记录覆盖率</td>
+<td style="text-align: left;">3,524 帧 / 3,532 s（99.77%）</td>
+<td style="text-align: left;">3,106 帧 / 3,113 s（99.68%）</td>
+</tr>
+<tr>
+<td style="text-align: left;">地面气象条件（放球前探空中位数）</td>
+<td style="text-align: left;">气温 22.1 ℃，相对湿度 65.0%，气压 1,011.7 hPa</td>
+<td style="text-align: left;">气温 20.6 ℃，相对湿度 83.7%，气压 1,010.0 hPa</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="doc-figure"><div class="fig-frame" onclick="openLightbox('figures/fig04_campaign_trajectories_and_sky.png', '图 4-1 衢州两次平流层飞球航迹、高度时间剖面、地面垂直对天口径对比与同球探空温湿廓线')"><img src="figures/fig04_campaign_trajectories_and_sky.png" alt="图 4-1 衢州两次平流层飞球航迹、高度时间剖面、地面垂直对天口径对比与同球探空温湿廓线" /><span class="zoom-badge">点击查看 300 DPI 原图</span></div><figcaption><strong>图 4-1</strong> 衢州两次平流层飞球航迹、高度时间剖面、地面垂直对天口径对比与同球探空温湿廓线</figcaption></figure>
+<h3 id="v2-sec-4">4.2 全廓线风场与同球 1 Hz GPS 探空、ERA5T 盲测验证</h3>
+<p>将第 3 章无外部风场先验冻结输出的上升段 50 m 垂直步进一维风廓线（29 日 0.33–6.13 km 共 106 层，31 日 0.33–5.93 km 共 113 层）与同球搭载的 1 Hz iMet GPS 探空仪实测风及欧洲中期天气预报中心 <span class="math-inline" role="math">0.25°</span> 逐小时再分析场 ERA5T 进行盲测对比（图 4-2，定量误差列于表 4-2）：</p>
+<ul>
+<li>水平风速与风向盲测精度：两航次上升段一维水平风速相对同球 1 Hz GPS 探空的均方根误差分别为 <span class="math-inline" role="math">1.050<span class="mtext">m/s</span></span>（29 日，相关系数 <span class="math-inline" role="math">r = 0.992</span>）与 <span class="math-inline" role="math">1.034<span class="mtext">m/s</span></span>（31 日，<span class="math-inline" role="math">r = 0.946</span>；若替换另一镜像方位分支，风速模长 RMSE 仅变为 <span class="math-inline" role="math">1.026<span class="mtext">m/s</span></span>，证实风速大小完全由雷达多普勒内禀锁定）；水平风向绝对误差中位数分别为 <span class="math-inline" role="math">4.4°</span> 与 <span class="math-inline" role="math">2.4°</span>，其中 31 日东向风分量 <span class="math-inline" role="math">u</span> 的 RMSE 低至 <span class="math-inline" role="math">0.577<span class="mtext">m/s</span></span>（<span class="math-inline" role="math">r = 0.995</span>）。</li>
+<li>对局地低空急流与强垂直风切变的实测解析：在同批高度层上，同球 GPS 探空自身相对 ERA5T 再分析网格的水平风速 RMSE 达 <span class="math-inline" role="math">1.913<span class="mtext">m/s</span></span>（29 日）与 <span class="math-inline" role="math">1.702<span class="mtext">m/s</span></span>（31 日）。如图 4-2d 所示，10 月 31 日衢州盆地 1.9–2.2 km 逆温层附近发育出峰值达 <span class="math-inline" role="math">13.3<span class="mtext">m/s</span></span>、跨层垂直风切变高达 <span class="math-inline" role="math">55<span class="mtext">m/s/km</span></span> 的局地低空急流，平滑再分析网格漏报了该急流尖峰，而球载激光雷达精细复现了急流峰值、厚度及上方切变振荡结构。</li>
+<li>近垂直速度分量的参考场边界：经倾角串扰修正后，两航次上升段近垂直分量 <span class="math-inline" role="math"><span class="maccent">w&#770;</span>(z)</span> 相对 ERA5T 静力换算垂风 <span class="math-inline" role="math">w</span> 的均方根差分别为 <span class="math-inline" role="math">0.233<span class="mtext">m/s</span></span> 与 <span class="math-inline" role="math">0.125<span class="mtext">m/s</span></span>。鉴于稳定层结下直接以 <span class="math-inline" role="math">w = 0</span> 预测 ERA5T 垂风的均方根值仅为 <span class="math-inline" role="math">0.016<span class="mtext">m/s</span></span> 与 <span class="math-inline" role="math">0.014<span class="mtext">m/s</span></span>，该实测差值客观表征准天底通道测速与倾角耦合的综合残余误差上界（约 <span class="math-inline" role="math">0.13<span class="mtext">–</span>0.23<span class="mtext">m/s</span></span>）。</li>
+</ul>
+<p><strong>表 4-2 两次飞行无外部先验风场反演结果与同球 1 Hz GPS 探空、ERA5T 盲测对比汇总</strong></p>
+<div class="table-wrap"><table class="data-table">
+<thead>
+<tr>
+<th style="text-align: left;">航次与产品层级</th>
+<th style="text-align: center;">覆盖高度与有效样本数</th>
+<th style="text-align: center;">对同球探空风速 RMSE / MAE (m/s)</th>
+<th style="text-align: center;">对同球探空相关系数 <span class="math-inline" role="math">r</span></th>
+<th style="text-align: center;">东向 <span class="math-inline" role="math">u</span> / 北向 <span class="math-inline" role="math">v</span> RMSE (m/s)</th>
+<th style="text-align: center;">对探空风向中位绝对差</th>
+<th style="text-align: center;">对 ERA5T 风速 RMSE (m/s)</th>
+<th style="text-align: center;">同层探空对 ERA5T 风速 RMSE (m/s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">2026-10-29 一维上升廓线</td>
+<td style="text-align: center;">0.33–6.13 km（106 层）</td>
+<td style="text-align: center;">1.050 / 0.766</td>
+<td style="text-align: center;">0.992</td>
+<td style="text-align: center;">1.158 / 1.629</td>
+<td style="text-align: center;"><span class="math-inline" role="math">4.4°</span></td>
+<td style="text-align: center;">1.702</td>
+<td style="text-align: center;">1.913</td>
+</tr>
+<tr>
+<td style="text-align: left;">2026-10-29 二维时空幕布</td>
+<td style="text-align: center;">0.30–6.00 km（396 格）</td>
+<td style="text-align: center;">0.904 / 0.701</td>
+<td style="text-align: center;">0.985</td>
+<td style="text-align: center;">0.941 / 1.855</td>
+<td style="text-align: center;"><span class="math-inline" role="math">5.2°</span></td>
+<td style="text-align: center;">1.800</td>
+<td style="text-align: center;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">2026-10-31 一维上升廓线</td>
+<td style="text-align: center;">0.33–5.93 km（113 层）</td>
+<td style="text-align: center;">1.034 / 0.669</td>
+<td style="text-align: center;">0.946</td>
+<td style="text-align: center;">0.577 / 1.055</td>
+<td style="text-align: center;"><span class="math-inline" role="math">2.4°</span></td>
+<td style="text-align: center;">1.717</td>
+<td style="text-align: center;">1.702</td>
+</tr>
+<tr>
+<td style="text-align: left;">2026-10-31 二维上升幕布</td>
+<td style="text-align: center;">0.30–5.85 km（603 格）</td>
+<td style="text-align: center;">1.389 / 0.875</td>
+<td style="text-align: center;">0.927</td>
+<td style="text-align: center;">0.761 / 1.409</td>
+<td style="text-align: center;"><span class="math-inline" role="math">3.6°</span></td>
+<td style="text-align: center;">1.832</td>
+<td style="text-align: center;">—</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="doc-figure"><div class="fig-frame" onclick="openLightbox('figures/fig05_1d_wind_profiles_validation.png', '图 4-2 两次飞行无先验一维全廓线反演与同球 1 Hz GPS 探空、ERA5T 盲测对比')"><img src="figures/fig05_1d_wind_profiles_validation.png" alt="图 4-2 两次飞行无先验一维全廓线反演与同球 1 Hz GPS 探空、ERA5T 盲测对比" /><span class="zoom-badge">点击查看 300 DPI 原图</span></div><figcaption><strong>图 4-2</strong> 两次飞行无先验一维全廓线反演与同球 1 Hz GPS 探空、ERA5T 盲测对比</figcaption></figure>
+<h3 id="v2-sec-5">4.3 二维时空风场幕布与不同 CNR 区间的风速误差分层评估</h3>
+<p>在 60 s × 150 m 二维时空网格上，两次飞行共独立重构出 1,404 个风场格点（图 4-3a–c）：</p>
+<ul>
+<li>上升段二维时空配对盲测：29 日（396 格）与 31 日（603 格）合计 999 个时空配对格点紧密分布于同球探空 1:1 对角线两侧，29 日二维风速 RMSE 低至 <span class="math-inline" role="math">0.904<span class="mtext">m/s</span></span>（<span class="math-inline" role="math">r = 0.985</span>）。</li>
+<li>下降段时空演变捕捉：31 日切伞初期大幅钟摆帧由姿态倾角质控自动滤除，平稳下降段（405 格）清晰记录到距上升约 65 min 后盆地低层风速翻倍增强过程。</li>
+</ul>
+<p>为定量核验载噪比对最终风场反演精度的传递规律，将上升段全部 999 个二维风场格点按格点内有效回波宽带 <span class="math-inline" role="math"><span class="mrm">CNR</span></span>（<span class="math-inline" role="math">B<sub><span class="mrm">rec</span></sub> = 125<span class="mtext">MHz</span></span>）中位数划分为四个区间统计误差（图 4-3d 与表 4-3）：</p>
+<ul>
+<li>误差随载噪比单调收敛：在 <span class="math-inline" role="math"><span class="mrm">CNR</span> ≥ -11<span class="mtext">dB</span></span> 的中高信噪比区（主要分布于 0.3–3.5 km 富气溶胶边界层与云顶亮带），29 日与 31 日水平风速 RMSE 分别低至 <span class="math-inline" role="math">0.760<span class="mtext">–</span>0.825<span class="mtext">m/s</span></span> 与 <span class="math-inline" role="math">1.034<span class="mtext">–</span>1.066<span class="mtext">m/s</span></span>（平均绝对误差 MAE 为 <span class="math-inline" role="math">0.65<span class="mtext">–</span>0.73<span class="mtext">m/s</span></span>），矢量均方根差（Vector RMSD）稳定在 <span class="math-inline" role="math">1.18<span class="mtext">–</span>1.32<span class="mtext">m/s</span></span>。</li>
+<li>弱信号边缘区的可控退化：在接近检出门限的 <span class="math-inline" role="math">[-16.5, -14.0)<span class="mtext">dB</span></span> 远距弱气溶胶边缘区（主要位于斜距 3.5–5.5 km，两侧斜束水平采样跨度扩大至 1.8–2.8 km），受单门 Cramér–Rao 随机方差增大与大气水平非均匀性共同作用，水平风速 RMSE 温和上升至 <span class="math-inline" role="math">1.171<span class="mtext">m/s</span></span>（29 日）与 <span class="math-inline" role="math">1.639<span class="mtext">m/s</span></span>（31 日），未出现随机跳频野值崩溃，进一步印证了第 2.3 节双门限设定的合理性。</li>
+</ul>
+<p><strong>表 4-3 不同宽带 CNR 区间下二维时空风场反演相对同球 1 Hz GPS 探空的误差分层统计</strong></p>
+<div class="table-wrap"><table class="data-table">
+<thead>
+<tr>
+<th style="text-align: center;">格点宽带 CNR 区间 (dB)</th>
+<th style="text-align: center;">29 日格点数</th>
+<th style="text-align: center;">29 日风速 RMSE / MAE (m/s)</th>
+<th style="text-align: center;">29 日矢量 RMSD (m/s)</th>
+<th style="text-align: center;">31 日上升格点数</th>
+<th style="text-align: center;">31 日风速 RMSE / MAE (m/s)</th>
+<th style="text-align: center;">31 日矢量 RMSD (m/s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><span class="math-inline" role="math">[-16.5, -14.0)</span></td>
+<td style="text-align: center;">98</td>
+<td style="text-align: center;">1.171 / 0.842</td>
+<td style="text-align: center;">2.938</td>
+<td style="text-align: center;">203</td>
+<td style="text-align: center;">1.639 / 1.039</td>
+<td style="text-align: center;">1.822</td>
+</tr>
+<tr>
+<td style="text-align: center;"><span class="math-inline" role="math">[-14.0, -11.0)</span></td>
+<td style="text-align: center;">82</td>
+<td style="text-align: center;">0.770 / 0.596</td>
+<td style="text-align: center;">1.719</td>
+<td style="text-align: center;">150</td>
+<td style="text-align: center;">1.501 / 0.926</td>
+<td style="text-align: center;">1.692</td>
+</tr>
+<tr>
+<td style="text-align: center;"><span class="math-inline" role="math">[-11.0, -7.0)</span></td>
+<td style="text-align: center;">58</td>
+<td style="text-align: center;">0.760 / 0.654</td>
+<td style="text-align: center;">1.181</td>
+<td style="text-align: center;">121</td>
+<td style="text-align: center;">1.034 / 0.730</td>
+<td style="text-align: center;">1.270</td>
+</tr>
+<tr>
+<td style="text-align: center;"><span class="math-inline" role="math">[-7.0, +10.0)</span></td>
+<td style="text-align: center;">158</td>
+<td style="text-align: center;">0.825 / 0.671</td>
+<td style="text-align: center;">1.274</td>
+<td style="text-align: center;">129</td>
+<td style="text-align: center;">1.066 / 0.690</td>
+<td style="text-align: center;">1.323</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="doc-figure"><div class="fig-frame" onclick="openLightbox('figures/fig06_2d_wind_curtains_and_cnr_rmse.png', '图 4-3 二维时间—海拔风场幕布、999 格盲测散点及不同 CNR 区间风速误差分层评估')"><img src="figures/fig06_2d_wind_curtains_and_cnr_rmse.png" alt="图 4-3 二维时间—海拔风场幕布、999 格盲测散点及不同 CNR 区间风速误差分层评估" /><span class="zoom-badge">点击查看 300 DPI 原图</span></div><figcaption><strong>图 4-3</strong> 二维时间—海拔风场幕布、999 格盲测散点及不同 CNR 区间风速误差分层评估</figcaption></figure>
+<hr />
+<h2 id="v2-sec-6">5 在轨辐射性能稳定性验证与边界层顶逆温锁盖层分析</h2>
+<h3 id="v2-sec-7">5.1 舱内折转镜面与恒定积分窗地面回波双判据稳定性验证</h3>
+<p>为严格检验机载激光发射功率、本振相干混频效率及收发准直光路在经历平流层 −79 ℃ 低温低压全过程后是否发生退化，同时采用<strong>舱内折转镜面定距内控</strong>与<strong>恒定 450 m 物理积分窗地面硬目标距离平方标度 <span class="math-inline" role="math">Q<sub>450</sub></span> 外控</strong>构成双判据验证体系（图 5-1 与表 5-1）：</p>
+<ul>
+<li>判据一（舱内折转镜面宽带净信噪比全程内控）：提取第 <code>15..28</code> 门舱内折转镜面反射区的通带积分信噪比（排除起飞首 2 min 地面回波穿过近场门的重叠时段，与外部斜距 <span class="math-inline" role="math">R</span>、云层消光及地表反射率完全解耦）。实测显示（图 5-1a），31 日三通道在上升段与下降段的镜面宽带中位数分别为 <code>41.95 / 39.45 / 40.02 dB</code> 与 <code>42.11 / 39.55 / 40.28 dB</code>，升降全程中位差仅为 <span class="math-inline" role="math">+0.08<span class="mtext">至</span>+0.26<span class="mtext">dB</span></span>；29 日在 19.2 km 平飘升温期间，中央束镜面宽带中位数保持在 <code>37.12–37.39 dB</code>（平飘前后波动小于 <span class="math-inline" role="math">0.25<span class="mtext">dB</span></span>）。</li>
+<li>判据二（恒定 450 m 窗地面距离平方标度与高斯聚焦模型）：针对漫反射地面硬目标，跨 15 / 60 / 150 m 分段边界统一采用恒定 450 m 物理距离窗按门宽交叠比例积分净能量并乘以距离平方，定义无分段跳变的辐射标度量 <span class="math-inline" role="math">Q<sub>450</sub>(R) = C<sub>450</sub>(R)·(R / 1<span class="mtext">km</span>)<sup>2</sup></span>。根据相干外差天线定理（Siegman 衍射积分），有限共轭焦距 <span class="math-inline" role="math">F</span> 望远镜对漫反射硬目标的距离平方修正响应满足：</li>
+</ul>
+<div class="math-block" role="math">Q<sub>450</sub>(R) ∝ <span class="mfrac"><span class="mnum">T<sub><span class="mrm">atm</span></sub><sup>2</sup>(R)</span><span class="mden">(<span class="mfrac"><span class="mnum">1</span><span class="mden">R</span></span> - <span class="mfrac"><span class="mnum">1</span><span class="mden">F</span></span>)<sup>2</sup> + <span class="mfrac"><span class="mnum">1</span><span class="mden">z<sub>R</sub><sup>2</sup></span></span></span></span></div>
+<p>其中 <span class="math-inline" role="math">z<sub>R</sub> = π w<sub>0</sub><sup>2</sup> / λ</span> 为瑞利长度，<span class="math-inline" role="math">T<sub><span class="mrm">atm</span></sub>(R)</span> 为单程大气透过率。该模型定量解释了 <span class="math-inline" role="math">Q<sub>450</sub></span> 在 4–12 km 随高度自然回落、在 <span class="math-inline" role="math">H ≥ 12<span class="mtext">km</span></span> 进入平坦远场渐近区的光学机理（拟合等效焦距 <span class="math-inline" role="math">F = 4.76<span class="mtext">km</span></span>，全段均方根残差仅 <span class="math-inline" role="math">0.46<span class="mtext">dB</span></span>，见图 5-1b）。</p>
+<ul>
+<li>升降往返高度闭环与平飘地形归因：在 10 月 31 日 4–16 km 连续 12 个共同 1 km 高度箱上，下降回程原路复现了上升去程的聚焦响应曲线，往返中位差仅 <span class="math-inline" role="math">+0.044<span class="mtext">dB</span></span>；在 <span class="math-inline" role="math">H ≥ 12<span class="mtext">km</span></span> 远场平台区（图 5-1c），三台望远镜 <span class="math-inline" role="math">Q<sub>450</sub></span> 的 P75 稳定于 <code>14.64–15.54 dB</code>。对于 10 月 29 日 19.2 km 平飘末段地面 <span class="math-inline" role="math">Q<sub>450</sub></span> 出现的约 <span class="math-inline" role="math">1.1<span class="mtext">–</span>3.4<span class="mtext">dB</span></span> 下降（图 5-1d），同期舱内镜面内控保持平稳，结合星下点 GLO-90 数字高程证实系气球由衢州盆地平坦农田（高程 ~75 m，坡度 <span class="math-inline" role="math">4.0°</span>）飘入东南丘陵山地（高程 &gt;450 m，坡度 <span class="math-inline" role="math">22.2°</span>）引起的地表散射率及云层路径消光变化，而非机载发射接收性能衰减。</li>
+</ul>
+<p><strong>表 5-1 两次飞行三通道舱内折转镜面宽带内控与高空远场（<span class="math-inline" role="math">H ≥ 12<span class="mtext">km</span></span>）地面回波 <span class="math-inline" role="math">Q<sub>450</sub></span> 稳定性统计</strong></p>
+<div class="table-wrap"><table class="data-table">
+<thead>
+<tr>
+<th style="text-align: center;">航次与硬件套别</th>
+<th style="text-align: left;">物理通道与口径</th>
+<th style="text-align: center;">上升段镜面宽带中位数 (dB)</th>
+<th style="text-align: center;">平飘 / 下降段镜面宽带中位数 (dB)</th>
+<th style="text-align: center;">升降镜面中位差 (dB)</th>
+<th style="text-align: center;">远场 <span class="math-inline" role="math">H ≥ 12<span class="mtext">km</span></span> 地面帧数</th>
+<th style="text-align: center;">远场地面 <span class="math-inline" role="math">Q<sub>450</sub></span> P75 / 中位数 (dB)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">2026-10-29（套 A）</td>
+<td style="text-align: left;"><code>ADC1</code>（侧束 75 mm）</td>
+<td style="text-align: center;">38.74</td>
+<td style="text-align: center;">38.32（平飘）/ 37.80（下降）</td>
+<td style="text-align: center;">−0.42（平飘−上升）</td>
+<td style="text-align: center;">978</td>
+<td style="text-align: center;">13.20 / 12.56</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;"><code>ADC2</code>（中央束 200 mm）</td>
+<td style="text-align: center;">37.39</td>
+<td style="text-align: center;">37.12（平飘）/ 37.20（下降）</td>
+<td style="text-align: center;">−0.19（下降−上升）</td>
+<td style="text-align: center;">1,044</td>
+<td style="text-align: center;">12.13 / 11.40</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;"><code>ADC3</code>（侧束 75 mm）</td>
+<td style="text-align: center;">38.47</td>
+<td style="text-align: center;">38.20（平飘）/ 38.04（下降）</td>
+<td style="text-align: center;">−0.43（下降−上升）</td>
+<td style="text-align: center;">1,103</td>
+<td style="text-align: center;">13.79 / 13.12</td>
+</tr>
+<tr>
+<td style="text-align: center;">2026-10-31（套 B）</td>
+<td style="text-align: left;"><code>ADC1</code>（侧束 75 mm）</td>
+<td style="text-align: center;">41.95</td>
+<td style="text-align: center;">42.11（下降）</td>
+<td style="text-align: center;">+0.16</td>
+<td style="text-align: center;">864</td>
+<td style="text-align: center;">15.54 / 14.87</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;"><code>ADC2</code>（中央束 200 mm）</td>
+<td style="text-align: center;">39.45</td>
+<td style="text-align: center;">39.55（下降）</td>
+<td style="text-align: center;">+0.10</td>
+<td style="text-align: center;">951</td>
+<td style="text-align: center;">14.64 / 14.20</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;"><code>ADC3</code>（侧束 75 mm）</td>
+<td style="text-align: center;">40.02</td>
+<td style="text-align: center;">40.28（下降）</td>
+<td style="text-align: center;">+0.26</td>
+<td style="text-align: center;">867</td>
+<td style="text-align: center;">15.34 / 14.60</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="doc-figure"><div class="fig-frame" onclick="openLightbox('figures/fig07_inflight_stability_mirror_and_ground.png', '图 5-1 在轨辐射性能稳定性双判据：三通道折转镜面全程内控、升降往返地面 Q450 闭环与地形归因')"><img src="figures/fig07_inflight_stability_mirror_and_ground.png" alt="图 5-1 在轨辐射性能稳定性双判据：三通道折转镜面全程内控、升降往返地面 Q450 闭环与地形归因" /><span class="zoom-badge">点击查看 300 DPI 原图</span></div><figcaption><strong>图 5-1</strong> 在轨辐射性能稳定性双判据：三通道折转镜面全程内控、升降往返地面 Q450 闭环与地形归因</figcaption></figure>
+<h3 id="v2-sec-8">5.2 边界层顶逆温锁盖层欧拉海拔重构、热动力势垒与脉冲去卷积分析</h3>
+<p>利用近场 0–3 km 原生 15 m 门高空间采样优势，将中央正下视通道回波按 <span class="math-inline" role="math">z(t, g) = H<sub><span class="mrm">MSL</span></sub>(t) - (R<sub>g</sub> - R<sub>0,2</sub>)</span> 投影至欧拉真实海拔坐标系，并协同同球 1 Hz 探空计算的浮力频率平方 <span class="math-inline" role="math">N<sup>2</sup> = <span class="mfrac"><span class="mnum">g</span><span class="mden">θ</span></span><span class="mfrac"><span class="mnum"><span class="mrm">d</span>θ</span><span class="mden"><span class="mrm">d</span>z</span></span></span> 与梯度理查森数 <span class="math-inline" role="math">Ri = N<sup>2</sup> / |∂<strong>w</strong><sub>h</sub>/∂ z|<sup>2</sup></span>，揭示了两次夜航边界层顶气溶胶锁盖层的精细热动力机制（图 5-2 与表 5-2）：</p>
+<ul>
+<li>欧拉海拔锁盖亮带与双程消光暗影：如图 5-2a、b 所示，静止地表水平锚定于 <span class="math-inline" role="math">z ≈ 0.08<span class="mtext">km</span></span>，29 日与 31 日分别在海拔 <span class="math-inline" role="math">2.38<span class="mtext">km</span></span> 与 <span class="math-inline" role="math">1.93<span class="mtext">km</span></span> 处存在一条水平静止的强后向散射锁盖带，气球升空完整经历了“边界层内爬升—穿越顶盖盲区—自由对流层俯视亮带”三阶段；29 日 21:03–21:08 亮带局部增厚期间，其正下方 0.08 km 地面回波同步出现清晰的双程光学消光暗影。</li>
+<li>跨界面热动力阻隔与切变展宽对比：两条强散射层精确对应探空位温跃变层底与静力稳定度峰值势垒（<span class="math-inline" role="math">N<sup>2</sup></span> 峰值达 <span class="math-inline" role="math">7.42× 10<sup>-4</sup></span> 与 <span class="math-inline" role="math">8.54× 10<sup>-4</sup><span class="mtext">s</span><sup>-2</sup></span>，跨过顶盖后相对湿度由 <span class="math-inline" role="math">&gt;85\%</span> 断崖式跌落至 <span class="math-inline" role="math">30\%<span class="mtext">–</span>40\%</span>，激光净回波骤降超过 <span class="math-inline" role="math">20<span class="mtext">dB</span></span>，见图 5-2c）。两晚动力学状态截然不同：29 日层内风切变较弱（<span class="math-inline" role="math">14.9<span class="mtext">m/(s</span>·<span class="mtext">km)</span></span>，<span class="math-inline" role="math">Ri = 3.32 ≫ 0.25</span>），呈强层流压制薄层；31 日恰处低空急流上缘强切变带（<span class="math-inline" role="math">38.2<span class="mtext">m/(s</span>·<span class="mtext">km)</span></span>，层底局部 <span class="math-inline" role="math">Ri = 0.10 &lt; 0.25</span>），开尔文—亥姆霍兹湍流夹卷使锁盖气溶胶层显著垂直展宽。</li>
+<li>同航次地面实测脉冲响应（PSF）去卷积互证：以同航次平坦地面硬目标回波实测归一化廓线作为包含激光器真实脉冲尾翼与接收滤波器的精确仪器点扩散函数（29 日套 A 实测 <span class="math-inline" role="math"><span class="mrm">FWHM</span><sub><span class="mrm">PSF</span></sub> = 112.0<span class="mtext">m</span></span>，31 日套 B 为 <span class="math-inline" role="math">136.0<span class="mtext">m</span></span>，见图 5-2d）。31 日散射层表观半高宽明显宽于地面 PSF（<span class="math-inline" role="math">172.0<span class="mtext">m</span></span>，正交去卷积本征层厚 <span class="math-inline" role="math">105.3<span class="mtext">m</span></span>），与独立 1 Hz 探空实测逆温跃变厚度（<span class="math-inline" role="math">Δ z<sub>T</sub> = 94.4<span class="mtext">m</span></span>、湿度跃变厚度 <span class="math-inline" role="math">Δ z<sub><span class="mrm">RH</span></sub> = 104.2<span class="mtext">m</span></span>）高度吻合；29 日散射层表观半高宽（<span class="math-inline" role="math">117.0<span class="mtext">m</span></span>）紧贴仪器 PSF 下限，去卷积模型估计本征薄层上界 <span class="math-inline" role="math">≲ 35<span class="mtext">–</span>40<span class="mtext">m</span></span>，同样与当日探空急剧逆温薄层（<span class="math-inline" role="math">Δ z<sub>T</sub> = 36.2<span class="mtext">m</span></span>）相互印证。</li>
+</ul>
+<p><strong>表 5-2 两次飞行边界层顶逆温锁盖层激光雷达去卷积层厚与同球探空热动力参数互证</strong></p>
+<div class="table-wrap"><table class="data-table">
+<thead>
+<tr>
+<th style="text-align: left;">物理指标</th>
+<th style="text-align: center;">2026-10-29 航次（强稳定薄层锁盖）</th>
+<th style="text-align: center;">2026-10-31 航次（强切变夹卷展宽）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">锁盖散射层峰值海拔高度 <span class="math-inline" role="math">z<sub><span class="mrm">cap</span></sub></span></td>
+<td style="text-align: center;">2.38 km</td>
+<td style="text-align: center;">1.93–2.08 km</td>
+</tr>
+<tr>
+<td style="text-align: left;">跨顶盖激光净回波强度跌落幅度</td>
+<td style="text-align: center;">26.4 dB</td>
+<td style="text-align: center;">20.3 dB</td>
+</tr>
+<tr>
+<td style="text-align: left;">探空逆温层峰值浮力频率平方 <span class="math-inline" role="math">N<sub><span class="mop">max</span></sub><sup>2</sup></span></td>
+<td style="text-align: center;"><span class="math-inline" role="math">7.42 × 10<sup>-4</sup><span class="mtext">s</span><sup>-2</sup></span></td>
+<td style="text-align: center;"><span class="math-inline" role="math">8.54 × 10<sup>-4</sup><span class="mtext">s</span><sup>-2</sup></span></td>
+</tr>
+<tr>
+<td style="text-align: left;">跨层垂直风切变 <span class="math-inline" role="math">S</span> 与梯度理查森数 <span class="math-inline" role="math">Ri</span></td>
+<td style="text-align: center;"><span class="math-inline" role="math">14.9<span class="mtext">m/(s</span>·<span class="mtext">km)</span></span>，<span class="math-inline" role="math">Ri = 3.32</span></td>
+<td style="text-align: center;"><span class="math-inline" role="math">38.2<span class="mtext">m/(s</span>·<span class="mtext">km)</span></span>，层内 <span class="math-inline" role="math">Ri = 0.57</span>（层底 <span class="math-inline" role="math">0.10</span>）</td>
+</tr>
+<tr>
+<td style="text-align: left;">同航次地面硬目标实测 <span class="math-inline" role="math"><span class="mrm">FWHM</span><sub><span class="mrm">PSF</span></sub></span></td>
+<td style="text-align: center;">112.0 m（<span class="math-inline" role="math">n = 290</span> 帧）</td>
+<td style="text-align: center;">136.0 m（<span class="math-inline" role="math">n = 279</span> 帧）</td>
+</tr>
+<tr>
+<td style="text-align: left;">散射层表观 <span class="math-inline" role="math"><span class="mrm">FWHM</span><sub><span class="mrm">obs</span></sub></span> 与去卷积本征层厚</td>
+<td style="text-align: center;">表观 117.0 m，本征模型上界 <span class="math-inline" role="math">≲ 34<span class="mtext">–</span>40<span class="mtext">m</span></span></td>
+<td style="text-align: center;">表观 172.0 m，去卷积本征厚度 105.3 m</td>
+</tr>
+<tr>
+<td style="text-align: left;">同球 1 Hz 探空独立实测温度 / 湿度跃变层厚</td>
+<td style="text-align: center;"><span class="math-inline" role="math">Δ z<sub>T</sub> = 36.2<span class="mtext">m</span></span></td>
+<td style="text-align: center;"><span class="math-inline" role="math">Δ z<sub>T</sub> = 94.4<span class="mtext">m</span></span>，<span class="math-inline" role="math">Δ z<sub><span class="mrm">RH</span></sub> = 104.2<span class="mtext">m</span></span></td>
+</tr>
+</tbody>
+</table></div>
+<figure class="doc-figure"><div class="fig-frame" onclick="openLightbox('figures/fig08_inversion_cap_deconvolution.png', '图 5-2 边界层顶逆温锁盖层欧拉真实海拔剖面、跨界面浮力频率势垒与同航次地面 PSF 去卷积互证')"><img src="figures/fig08_inversion_cap_deconvolution.png" alt="图 5-2 边界层顶逆温锁盖层欧拉真实海拔剖面、跨界面浮力频率势垒与同航次地面 PSF 去卷积互证" /><span class="zoom-badge">点击查看 300 DPI 原图</span></div><figcaption><strong>图 5-2</strong> 边界层顶逆温锁盖层欧拉真实海拔剖面、跨界面浮力频率势垒与同航次地面 PSF 去卷积互证</figcaption></figure>
+<hr />
+<h2 id="v2-sec-9">6 下一阶段系统升级规划与算法扩展路线</h2>
+<h3 id="v2-sec-10">6.1 单帧满秩非共面望远镜阵列构型优化设计</h3>
+<p>现役系统已完成平流层生存与上升段风廓线验证，下一阶段针对“单帧共面欠秩依赖旋转合成”与“切伞大幅摆动适应性”开展结构重构。基于第 4.1 节证实的 75 mm 口径等效灵敏度，可直接取消 200 mm 重型镜筒，统一以 75 mm 轻量化望远镜构建单帧满秩（<span class="math-inline" role="math"><span class="mop">rank</span>(<strong>H</strong>) = 3</span>）非共面阵列（图 6-1，表 6-1）：</p>
+<ul>
+<li>三通道无改动升级方案（方位 <span class="math-inline" role="math">120°</span> 均布三斜束）：保持现有三路激光分束与三路采集通道不变，将 3 只 75 mm 望远镜按方位角 <span class="math-inline" role="math">0°, 120°, 240°</span> 等间隔排布、外倾 <span class="math-inline" role="math">θ = 20°<span class="mtext">–</span>25°</span>。其法方程对角化，水平测风各向同性，在 <span class="math-inline" role="math">θ = 25°</span> 时水平风噪声放大系数降至 <span class="math-inline" role="math">g<sub>u</sub> = g<sub>v</sub> = <span class="msqrt">√<span class="msqrtbody">2/3</span></span>/<span class="mop">sin</span> 25° = 1.932</span>（比正交 L 型三波束低 39.5%），方向矩阵条件数优化至 <span class="math-inline" role="math">κ = 3.03</span>。</li>
+<li>四通道带自检冗余升级方案（启用板载预留第 4 路 <code>ADC4</code>）：双片高速 ADC 硬件与片上 DMA 帧结构原本已具备 4 通道并行能力。采用 4 只 75 mm 望远镜组成“方位 <span class="math-inline" role="math">90°</span> 正交对称四斜束（Janus 构型）”或“1 路正下视 + 3 路 <span class="math-inline" role="math">120°</span> 均布斜束”，不仅在 <span class="math-inline" role="math">θ = 25°</span> 下将水平风噪声放大系数进一步压低至 <span class="math-inline" role="math">1.673</span>，而且在实现单帧瞬时解算三维风矢量 <span class="math-inline" role="math">(u, v, w)</span> 的同时，完整保留 1 个自由度的几何闭合方程（<span class="math-inline" role="math">v<sub>1</sub> + v<sub>3</sub> = v<sub>2</sub> + v<sub>4</sub></span>）用于在轨零频实时自标定与单束遮挡恢复。</li>
+</ul>
+<p><strong>表 6-1 现役共面三波束与下一代满秩非共面望远镜阵列几何可观性定量对比</strong></p>
+<div class="table-wrap"><table class="data-table">
+<thead>
+<tr>
+<th style="text-align: left;">望远镜阵列构型</th>
+<th style="text-align: center;">通道与外倾角 <span class="math-inline" role="math">θ</span></th>
+<th style="text-align: center;">奇异值 <span class="math-inline" role="math">(σ<sub>1</sub>, σ<sub>2</sub>, σ<sub>3</sub>)</span></th>
+<th style="text-align: center;">单帧秩与条件数 <span class="math-inline" role="math">κ</span></th>
+<th style="text-align: center;">噪声放大系数 <span class="math-inline" role="math">(g<sub>u</sub>, g<sub>v</sub>, g<sub>w</sub>)</span></th>
+<th style="text-align: center;">单帧瞬时三维可解性</th>
+<th style="text-align: left;">几何闭合自检与缺测恢复</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">现役共面三波束（1×200 + 2×75 mm）</td>
+<td style="text-align: center;">3 路，<span class="math-inline" role="math">15°</span></td>
+<td style="text-align: center;"><span class="math-inline" role="math">(1.693, 0.366, 0)</span></td>
+<td style="text-align: center;"><span class="math-inline" role="math"><span class="mop">rank</span>=2</span>，<span class="math-inline" role="math">∞</span></td>
+<td style="text-align: center;">法向不可观（面内 2.732）</td>
+<td style="text-align: center;">需旋转窗口合成</td>
+<td style="text-align: left;">具备（<span class="math-inline" role="math">v<sub>1</sub>+v<sub>3</sub> = 2<span class="mop">cos</span>θ&#8239;v<sub>2</sub></span>）</td>
+</tr>
+<tr>
+<td style="text-align: left;">正交 L 型三波束（3×75 mm）</td>
+<td style="text-align: center;">3 路，<span class="math-inline" role="math">25°</span></td>
+<td style="text-align: center;"><span class="math-inline" role="math">(1.660, 0.423, 0.255)</span></td>
+<td style="text-align: center;"><span class="math-inline" role="math"><span class="mop">rank</span>=3</span>，6.52</td>
+<td style="text-align: center;"><span class="math-inline" role="math">(3.193, 3.193, 1.000)</span></td>
+<td style="text-align: center;">具备</td>
+<td style="text-align: left;">无冗余自由度</td>
+</tr>
+<tr>
+<td style="text-align: left;">方位 <span class="math-inline" role="math">120°</span> 均布三斜束（3×75 mm）</td>
+<td style="text-align: center;">3 路，<span class="math-inline" role="math">25°</span></td>
+<td style="text-align: center;"><span class="math-inline" role="math">(1.570, 0.518, 0.518)</span></td>
+<td style="text-align: center;"><span class="math-inline" role="math"><span class="mop">rank</span>=3</span>，3.03</td>
+<td style="text-align: center;"><span class="math-inline" role="math">(1.932, 1.932, 0.637)</span></td>
+<td style="text-align: center;">具备（水平各向同性）</td>
+<td style="text-align: left;">无冗余自由度</td>
+</tr>
+<tr>
+<td style="text-align: left;">正交对称四斜束（启用 <code>ADC4</code>，4×75 mm）</td>
+<td style="text-align: center;">4 路，<span class="math-inline" role="math">25°</span></td>
+<td style="text-align: center;"><span class="math-inline" role="math">(1.813, 0.598, 0.598)</span></td>
+<td style="text-align: center;"><span class="math-inline" role="math"><span class="mop">rank</span>=3</span>，3.03</td>
+<td style="text-align: center;"><span class="math-inline" role="math">(1.673, 1.673, 0.552)</span></td>
+<td style="text-align: center;">具备（水平各向同性）</td>
+<td style="text-align: left;">具备（<span class="math-inline" role="math">v<sub>1</sub>+v<sub>3</sub> = v<sub>2</sub>+v<sub>4</sub></span>）</td>
+</tr>
+<tr>
+<td style="text-align: left;">1 垂直 + 3 均布斜束（启用 <code>ADC4</code>，4×75 mm）</td>
+<td style="text-align: center;">4 路，<span class="math-inline" role="math">25°</span></td>
+<td style="text-align: center;"><span class="math-inline" role="math">(1.861, 0.518, 0.518)</span></td>
+<td style="text-align: center;"><span class="math-inline" role="math"><span class="mop">rank</span>=3</span>，3.60</td>
+<td style="text-align: center;"><span class="math-inline" role="math">(1.932, 1.932, 0.537)</span></td>
+<td style="text-align: center;">具备（兼备直测垂风）</td>
+<td style="text-align: left;">具备（<span class="math-inline" role="math">∑<sub>i=1</sub><sup>3</sup> v<sub>i</sub> = 3<span class="mop">cos</span>θ&#8239;v<sub>0</sub></span>）</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="doc-figure"><div class="fig-frame" onclick="openLightbox('figures/fig09_multibeam_upgrade_geometry.png', '图 6-1 下一阶段单帧满秩非共面多波束望远镜阵列噪声放大系数与条件数优化曲线')"><img src="figures/fig09_multibeam_upgrade_geometry.png" alt="图 6-1 下一阶段单帧满秩非共面多波束望远镜阵列噪声放大系数与条件数优化曲线" /><span class="zoom-badge">点击查看 300 DPI 原图</span></div><figcaption><strong>图 6-1</strong> 下一阶段单帧满秩非共面多波束望远镜阵列噪声放大系数与条件数优化曲线</figcaption></figure>
+<h3 id="v2-sec-11">6.2 伴随双天线组合导航、高频子谱摆动自聚焦与异构处理展望</h3>
+<p>围绕彻底释放切伞下降段及高动态吊舱摆动工况下的湍流与三维风廓线探测潜力，配套导航授时、采谱帧率与信号处理链按三项工程接口协同演进（技术规格汇总于表 6-2）：</p>
+<ul>
+<li>舱内刚性固连双天线 GNSS / MEMS 陀螺紧耦合导航与硬件同步：考虑到 18 km 以上平流层无有效气溶胶风场回波，0–18 km 主力测风包线内可直接选用成熟双天线载波相位动基线（Moving Baseline RTK）组合导航模组，将两枚轻型双频贴片天线按 0.6–0.8 m 基线贴装于非金属保温顶盖内侧（免开穿舱孔），提供真北偏航精度 <span class="math-inline" role="math">≤ 0.3°</span>、横滚/俯仰动态精度 <span class="math-inline" role="math">≤ 0.1°</span> 的 100–200 Hz 姿态流，并通过 <code>1PPS</code> 或 <code>EventIn</code> 引脚与激光触发脉冲硬同步至 <code>&lt; 1 ms</code>。</li>
+<li>10–20 Hz 高频子积分采谱与摆动多普勒自聚焦积累：在不改动片上 FFT 逻辑的前提下，将脉冲累加次数由 5,000 下调至 250–500（输出 10–20 Hz 子谱，PS 侧改为流式块文件记录），在 50–100 ms 短帧内冻结最高 <span class="math-inline" role="math">35°</span> 钟摆瞬时角速度以消除帧内谱涂抹；随后在中低空利用同束强地面回波瞬时频移作零延迟基准拉齐子谱，在无地面回波段采用多波束谱熵最小化自聚焦（Spectral Autofocus）实现跨秒无损非相参积累。</li>
+<li>近场滑窗匹配 FFT 与多波束谱张量片上实时反演：可进一步在 PL 侧将 0–3 km 升级为 800 ns 脉冲匹配窗按 15 m 步进滑动交叠 FFT（追回近场短门截断损失的 6–8 dB 单门信噪比），并在 Zynq UltraScale+ 片上深度学习处理器（DPU）部署多波束二维功率谱张量直接联合风场估计网络，实现微弱气溶胶回波下的板端实时三维风廓线解算与窄带下传。</li>
+</ul>
+<p><strong>表 6-2 下一阶段平台升级关键子系统接口指标与预期性能增益</strong></p>
+<div class="table-wrap"><table class="data-table">
+<thead>
+<tr>
+<th style="text-align: left;">升级模块</th>
+<th style="text-align: left;">目标技术规格</th>
+<th style="text-align: left;">工程实现路径</th>
+<th style="text-align: left;">预期性能增益</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">望远镜光机阵列</td>
+<td style="text-align: left;">4×75 mm 正交四斜束或 3×75 mm <span class="math-inline" role="math">120°</span> 均布（外倾 <span class="math-inline" role="math">22°<span class="mtext">–</span>25°</span>）</td>
+<td style="text-align: left;">替换底板法兰，取消 200 mm 大镜筒减重；按需打开 <code>ADC4</code></td>
+<td style="text-align: left;">单帧瞬时满秩解算 <span class="math-inline" role="math">(u, v, w)</span>，消除旋转依赖与镜像歧义</td>
+</tr>
+<tr>
+<td style="text-align: left;">伴随导航与硬件授时</td>
+<td style="text-align: left;">双天线动基线偏航 <span class="math-inline" role="math">≤ 0.3°</span>，倾角 <span class="math-inline" role="math">≤ 0.1°</span>，陀螺 <span class="math-inline" role="math">≥ 100<span class="mtext">Hz</span></span>，时标对齐 <span class="math-inline" role="math">&lt; 1<span class="mtext">ms</span></span></td>
+<td style="text-align: left;">主机刚性锁紧望远镜基准板，顶盖内贴双天线，<code>EventIn</code> 锁存触发</td>
+<td style="text-align: left;">彻底打通切伞高动态下降段测风，支撑单航次升降双廓线观测</td>
+</tr>
+<tr>
+<td style="text-align: left;">高频子谱与自聚焦</td>
+<td style="text-align: left;">累加 250–500 次（10–20 Hz 子谱），流式块文件双写（~23.9 GiB/h @ 10 Hz）</td>
+<td style="text-align: left;">运行时配置累加参数，融合高频角速度与地面回波多普勒去涂抹</td>
+<td style="text-align: left;">消除大幅钟摆期 1 s 帧内谱展宽，恢复湍流脉动高频谱信息</td>
+</tr>
+<tr>
+<td style="text-align: left;">滑窗采谱与谱域联合估计</td>
+<td style="text-align: left;">0–3 km 交叠滑窗 800 ns FFT + 多波束二维谱张量直接联合反演</td>
+<td style="text-align: left;">扩展片上前端滑窗缓存，接入片上 DPU 实时推理流水线</td>
+<td style="text-align: left;">近场单门信噪比提升 6–8 dB，弱气溶胶有效探测上限进一步外推</td>
+</tr>
+</tbody>
+</table></div>
+    </article>
+
+    <section class="pdf-sheet" id="panel-gallery">
+      <h2 id="sec-gallery">全套科研论文级配图总览（300 DPI，点击可放大）</h2>
+      <p>以下汇总全篇 9 幅统一由原始功率谱重算生成的科研论文配图，点击任意图幅可打开高清原图检视细节。</p>
+      <div class="gallery-grid">
+        <div class="gal-card" onclick="openLightbox('figures/fig01_system_geometry_and_gates.png', '图 1-1 三波束下视光窗排布几何与三段变门宽去均值解析噪声响应')"><div class="gal-tag">系统与采谱模型</div><img src="figures/fig01_system_geometry_and_gates.png" alt="图 1-1 三波束下视光窗排布几何与三段变门宽去均值解析噪声响应" /><div class="gal-cap"><strong>图 1-1</strong> 三波束下视光窗排布几何与三段变门宽去均值解析噪声响应</div></div>
+<div class="gal-card" onclick="openLightbox('figures/fig02_spectral_matching_and_cnr_threshold.png', '图 2-1 通带底噪包络、二维脉冲匹配滤波提峰、纯噪声虚警率标定与三波束闭合误差相变曲线')"><div class="gal-tag">频谱匹配与 CNR 体系</div><img src="figures/fig02_spectral_matching_and_cnr_threshold.png" alt="图 2-1 通带底噪包络、二维脉冲匹配滤波提峰、纯噪声虚警率标定与三波束闭合误差相变曲线" /><div class="gal-cap"><strong>图 2-1</strong> 通带底噪包络、二维脉冲匹配滤波提峰、纯噪声虚警率标定与三波束闭合误差相变曲线</div></div>
+<div class="gal-card" onclick="openLightbox('figures/fig03_inflight_calibration_and_completion.png', '图 3-1 在轨地面零速残差分布、单帧双束恢复盲测 CDF 与圆周 Viterbi 方位速度投影追踪')"><div class="gal-tag">在轨标定与风场反演</div><img src="figures/fig03_inflight_calibration_and_completion.png" alt="图 3-1 在轨地面零速残差分布、单帧双束恢复盲测 CDF 与圆周 Viterbi 方位速度投影追踪" /><div class="gal-cap"><strong>图 3-1</strong> 在轨地面零速残差分布、单帧双束恢复盲测 CDF 与圆周 Viterbi 方位速度投影追踪</div></div>
+<div class="gal-card" onclick="openLightbox('figures/fig04_campaign_trajectories_and_sky.png', '图 4-1 衢州两次平流层飞球航迹、高度时间剖面、地面垂直对天口径对比与同球探空温湿廓线')"><div class="gal-tag">外场试验与基准对比</div><img src="figures/fig04_campaign_trajectories_and_sky.png" alt="图 4-1 衢州两次平流层飞球航迹、高度时间剖面、地面垂直对天口径对比与同球探空温湿廓线" /><div class="gal-cap"><strong>图 4-1</strong> 衢州两次平流层飞球航迹、高度时间剖面、地面垂直对天口径对比与同球探空温湿廓线</div></div>
+<div class="gal-card" onclick="openLightbox('figures/fig05_1d_wind_profiles_validation.png', '图 4-2 两次飞行无先验一维全廓线反演与同球 1 Hz GPS 探空、ERA5T 盲测对比')"><div class="gal-tag">风廓线盲测验证</div><img src="figures/fig05_1d_wind_profiles_validation.png" alt="图 4-2 两次飞行无先验一维全廓线反演与同球 1 Hz GPS 探空、ERA5T 盲测对比" /><div class="gal-cap"><strong>图 4-2</strong> 两次飞行无先验一维全廓线反演与同球 1 Hz GPS 探空、ERA5T 盲测对比</div></div>
+<div class="gal-card" onclick="openLightbox('figures/fig06_2d_wind_curtains_and_cnr_rmse.png', '图 4-3 二维时间—海拔风场幕布、999 格盲测散点及不同 CNR 区间风速误差分层评估')"><div class="gal-tag">二维风场与分 CNR 评估</div><img src="figures/fig06_2d_wind_curtains_and_cnr_rmse.png" alt="图 4-3 二维时间—海拔风场幕布、999 格盲测散点及不同 CNR 区间风速误差分层评估" /><div class="gal-cap"><strong>图 4-3</strong> 二维时间—海拔风场幕布、999 格盲测散点及不同 CNR 区间风速误差分层评估</div></div>
+<div class="gal-card" onclick="openLightbox('figures/fig07_inflight_stability_mirror_and_ground.png', '图 5-1 在轨辐射性能稳定性双判据：三通道折转镜面全程内控、升降往返地面 Q450 闭环与地形归因')"><div class="gal-tag">辐射性能稳定性</div><img src="figures/fig07_inflight_stability_mirror_and_ground.png" alt="图 5-1 在轨辐射性能稳定性双判据：三通道折转镜面全程内控、升降往返地面 Q450 闭环与地形归因" /><div class="gal-cap"><strong>图 5-1</strong> 在轨辐射性能稳定性双判据：三通道折转镜面全程内控、升降往返地面 Q450 闭环与地形归因</div></div>
+<div class="gal-card" onclick="openLightbox('figures/fig08_inversion_cap_deconvolution.png', '图 5-2 边界层顶逆温锁盖层欧拉真实海拔剖面、跨界面浮力频率势垒与同航次地面 PSF 去卷积互证')"><div class="gal-tag">逆温锁盖层协同观测</div><img src="figures/fig08_inversion_cap_deconvolution.png" alt="图 5-2 边界层顶逆温锁盖层欧拉真实海拔剖面、跨界面浮力频率势垒与同航次地面 PSF 去卷积互证" /><div class="gal-cap"><strong>图 5-2</strong> 边界层顶逆温锁盖层欧拉真实海拔剖面、跨界面浮力频率势垒与同航次地面 PSF 去卷积互证</div></div>
+<div class="gal-card" onclick="openLightbox('figures/fig09_multibeam_upgrade_geometry.png', '图 6-1 下一阶段单帧满秩非共面多波束望远镜阵列噪声放大系数与条件数优化曲线')"><div class="gal-tag">系统升级规划</div><img src="figures/fig09_multibeam_upgrade_geometry.png" alt="图 6-1 下一阶段单帧满秩非共面多波束望远镜阵列噪声放大系数与条件数优化曲线" /><div class="gal-cap"><strong>图 6-1</strong> 下一阶段单帧满秩非共面多波束望远镜阵列噪声放大系数与条件数优化曲线</div></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="lightbox" onclick="if(event.target===this)this.close()">
+  <div class="lb-bar">
+    <span id="lb-title"></span>
+    <button class="lb-close" onclick="document.getElementById('lightbox').close()">关闭</button>
+  </div>
+  <img id="lb-img" src="" alt="" />
+</dialog>
+
+<script>
+  function switchView(mode, btn) {
+    document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    document.getElementById('panel-vol1').style.display = (mode === 'all' || mode === 'vol1') ? 'block' : 'none';
+    document.getElementById('panel-vol2').style.display = (mode === 'all' || mode === 'vol2') ? 'block' : 'none';
+    document.getElementById('panel-gallery').style.display = (mode === 'all' || mode === 'gallery') ? 'block' : 'none';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function openLightbox(src, title) {
+    const dlg = document.getElementById('lightbox');
+    document.getElementById('lb-img').src = src;
+    document.getElementById('lb-title').textContent = title || '';
+    dlg.showModal();
+  }
+
+  // Active TOC scroll spy
+  const headings = Array.from(document.querySelectorAll('.pdf-sheet h2[id], .pdf-sheet h3[id]'));
+  const tocLinks = new Map();
+  document.querySelectorAll('.sidebar .toc-link').forEach(a => {
+    const h = a.getAttribute('href');
+    if (h && h.startsWith('#')) tocLinks.set(h.slice(1), a);
+  });
+  let spyTick = false;
+  window.addEventListener('scroll', () => {
+    if (spyTick) return;
+    spyTick = true;
+    requestAnimationFrame(() => {
+      let cur = null;
+      for (const h of headings) {
+        if (h.offsetParent === null) continue;
+        if (h.getBoundingClientRect().top <= 110) cur = h.id;
+      }
+      tocLinks.forEach(a => a.classList.remove('active'));
+      if (cur && tocLinks.has(cur)) tocLinks.get(cur).classList.add('active');
+      spyTick = false;
+    });
+  }, { passive: true });
+
+  let filterTimer = null;
+  function clearMarks(root) {
+    root.querySelectorAll('mark.hl').forEach(m => {
+      m.parentNode.replaceChild(document.createTextNode(m.textContent), m);
+    });
+    root.normalize();
+  }
+
+  function highlightNode(el, kw) {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    const matches = [];
+    const lowerKw = kw.toLowerCase();
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (node.parentElement && ['SCRIPT', 'STYLE', 'MARK'].includes(node.parentElement.tagName)) continue;
+      if (node.nodeValue.toLowerCase().includes(lowerKw)) matches.push(node);
+    }
+    let count = 0;
+    matches.forEach(node => {
+      const text = node.nodeValue;
+      const frag = document.createDocumentFragment();
+      let lastIdx = 0;
+      let idx = text.toLowerCase().indexOf(lowerKw, lastIdx);
+      while (idx !== -1) {
+        if (idx > lastIdx) frag.appendChild(document.createTextNode(text.slice(lastIdx, idx)));
+        const mk = document.createElement('mark');
+        mk.className = 'hl';
+        mk.textContent = text.slice(idx, idx + kw.length);
+        frag.appendChild(mk);
+        count++;
+        lastIdx = idx + kw.length;
+        idx = text.toLowerCase().indexOf(lowerKw, lastIdx);
+      }
+      if (lastIdx < text.length) frag.appendChild(document.createTextNode(text.slice(lastIdx)));
+      node.parentNode.replaceChild(frag, node);
+    });
+    return count;
+  }
+
+  function runFilter(val) {
+    clearTimeout(filterTimer);
+    filterTimer = setTimeout(() => {
+      const main = document.getElementById('mainCol');
+      const stat = document.getElementById('qStat');
+      clearMarks(main);
+      const kw = (val || '').trim();
+      if (!kw) {
+        stat.textContent = '';
+        return;
+      }
+      const total = highlightNode(main, kw);
+      stat.textContent = total > 0 ? ('匹配 ' + total + ' 处') : '无匹配';
+      const first = main.querySelector('mark.hl');
+      if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 180);
+  }
+</script>
+</body>
+</html>
