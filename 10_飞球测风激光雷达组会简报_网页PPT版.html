@@ -1,0 +1,2283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>球载三波束相干测风激光雷达组会简报（10 页精炼版） · 交互式网页幻灯片</title>
+<style>
+  :root {
+    --stage-bg: #111318;
+    --slide-bg: #FFFFFF;
+    --ink: #0F172A;
+    --ink-2: #1E293B;
+    --sub: #475569;
+    --muted: #64748B;
+    --line: #E2E8F0;
+    --line-strong: #CBD5E1;
+    --card-bg: #F8FAFC;
+    --navy: #1E3A8A;
+    --blue: #1D4ED8;
+    --apple-blue: #0066CC;
+    --blue-soft: #EFF6FF;
+    --teal: #0F766E;
+    --teal-soft: #F0FDFA;
+    --orange: #C2410C;
+    --orange-soft: #FFF7ED;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--stage-bg);
+    color: var(--ink);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  .progress-track {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.08);
+    z-index: 500;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 10%;
+    background: linear-gradient(90deg, #38BDF8, #3B82F6, #14B8A6);
+    transition: width 0.24s ease;
+  }
+
+  .viewport-wrap {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: right 0.25s ease, bottom 0.25s ease;
+  }
+  body.notes-open.notes-side .viewport-wrap { right: 390px; }
+  body.notes-open.notes-bottom .viewport-wrap { bottom: 196px; }
+
+  .deck-stage {
+    position: relative;
+    width: 1600px;
+    height: 900px;
+    flex-shrink: 0;
+    background: var(--slide-bg);
+    border-radius: 6px;
+    box-shadow: 0 24px 72px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    transform-origin: center center;
+    overflow: hidden;
+    user-select: text;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    width: 1600px;
+    height: 900px;
+    padding: 32px 52px 50px 52px;
+    background: var(--slide-bg);
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow: hidden;
+  }
+  .slide.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    z-index: 2;
+  }
+
+  .slide-hdr {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1.5px solid var(--line);
+    flex-shrink: 0;
+  }
+  .hdr-left { flex: 1; min-width: 0; }
+  .hdr-top-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 5px;
+  }
+  .chapter-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2.5px 10px;
+    border-radius: 999px;
+    background: #F1F5F9;
+    border: 1px solid #CBD5E1;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .metric-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2.5px 11px;
+    border-radius: 999px;
+    background: var(--blue-soft);
+    border: 1px solid #BFDBFE;
+    color: var(--blue);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .slide-title {
+    margin: 0;
+    font-size: 26px;
+    line-height: 1.24;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+  }
+  .slide-lead {
+    margin: 4px 0 0 0;
+    font-size: 14.2px;
+    line-height: 1.42;
+    color: var(--sub);
+    font-weight: 500;
+  }
+  .hdr-right { flex-shrink: 0; padding-top: 2px; }
+  .page-num {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 8px;
+    background: #F8FAFC;
+    border: 1px solid var(--line);
+    font-size: 13.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .page-num b { color: var(--ink); font-weight: 800; }
+
+  .slide-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .split-lr {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    gap: 20px;
+    align-items: stretch;
+  }
+  .stack-tb {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .bottom-split {
+    display: grid;
+    flex-shrink: 0;
+    align-items: stretch;
+  }
+  .left-stack {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 11px;
+    min-height: 0;
+  }
+
+  .fig-box {
+    position: relative;
+    min-height: 0;
+    min-width: 0;
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    overflow: hidden;
+  }
+  .fig-box img.zoomable {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    cursor: zoom-in;
+    transition: transform 0.18s ease;
+  }
+  .fig-box:hover .zoom-hint { opacity: 1; }
+  .zoom-hint {
+    position: absolute;
+    right: 12px;
+    bottom: 10px;
+    background: rgba(15, 23, 42, 0.78);
+    color: #FFFFFF;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.16s ease;
+  }
+
+  .card-panel {
+    background: var(--card-bg);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 13px 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .card-panel.compact-pad { padding: 11px 14px; }
+  .accent-left-navy { border-left: 4px solid var(--navy); }
+  .accent-left-blue { border-left: 4px solid var(--blue); }
+  .accent-left-teal { border-left: 4px solid var(--teal); }
+  .accent-left-orange { border-left: 4px solid var(--orange); }
+
+  .panel-tag {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 3px;
+    letter-spacing: 0.01em;
+  }
+  .panel-title {
+    font-size: 15px;
+    font-weight: 750;
+    color: var(--ink);
+    margin-bottom: 5px;
+    line-height: 1.3;
+  }
+  .panel-p {
+    margin: 0;
+    font-size: 13.4px;
+    line-height: 1.54;
+    color: var(--ink-2);
+  }
+  .panel-p code, .tight-list code {
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 12.4px;
+    background: #EFF6FF;
+    color: #1E40AF;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  .tight-list {
+    margin: 0;
+    padding-left: 17px;
+    font-size: 13.2px;
+    line-height: 1.50;
+    color: var(--ink-2);
+  }
+  .tight-list li + li { margin-top: 4px; }
+
+  .formula-pill {
+    margin-top: 7px;
+    padding: 6px 10px;
+    background: #FFFFFF;
+    border: 1px solid #BFDBFE;
+    border-radius: 7px;
+    text-align: center;
+    font-family: "SF Pro Display", "Segoe UI", sans-serif;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--navy);
+  }
+
+  .kpi-duo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .mini-kpi {
+    border-radius: 10px;
+    padding: 10px 13px;
+    border: 1px solid var(--line);
+  }
+  .mini-kpi.blue { background: #EFF6FF; border-color: #BFDBFE; }
+  .mini-kpi.teal { background: #F0FDFA; border-color: #99F6E4; }
+  .mk-lbl { font-size: 12px; font-weight: 700; color: var(--sub); }
+  .mk-val { font-size: 25px; font-weight: 850; color: var(--ink); line-height: 1.2; margin: 2px 0; }
+  .mk-val span { font-size: 13.5px; font-weight: 700; color: var(--sub); }
+  .mk-sub { font-size: 11.8px; font-weight: 600; color: var(--ink-2); }
+
+  .clean-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.8px;
+    line-height: 1.38;
+    background: #FFFFFF;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .clean-tbl th {
+    background: #F1F5F9;
+    color: #0F172A;
+    font-weight: 750;
+    text-align: left;
+    padding: 6.5px 9px;
+    border-bottom: 1.5px solid #CBD5E1;
+  }
+  .clean-tbl td {
+    padding: 6px 9px;
+    border-bottom: 1px solid #E2E8F0;
+    color: #1E293B;
+    vertical-align: middle;
+  }
+  .clean-tbl tbody tr:last-child td { border-bottom: none; }
+  .clean-tbl.mini-tbl { font-size: 12.1px; }
+  .clean-tbl.mini-tbl th, .clean-tbl.mini-tbl td { padding: 5.5px 8px; }
+
+  /* Cover Styling */
+  .cover-slide {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 10px 6px 2px 6px;
+  }
+  .cover-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    border-bottom: 1.5px solid var(--line);
+  }
+  .cover-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    color: #1D4ED8;
+    font-size: 13.5px;
+    font-weight: 750;
+    padding: 5px 14px;
+    border-radius: 999px;
+  }
+  .pill-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #2563EB;
+  }
+  .cover-meta {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--sub);
+  }
+  .cover-main {
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 36px;
+    align-items: center;
+    margin: 14px 0;
+  }
+  .cover-title {
+    margin: 0 0 14px 0;
+    font-size: 44px;
+    line-height: 1.18;
+    font-weight: 850;
+    color: #0F172A;
+    letter-spacing: -0.02em;
+  }
+  .cover-title span { color: #1D4ED8; }
+  .cover-subtitle {
+    margin: 0 0 22px 0;
+    font-size: 17.2px;
+    line-height: 1.58;
+    color: #334155;
+    font-weight: 500;
+  }
+  .cover-highlights {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ch-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14.1px;
+    color: #1E293B;
+    background: #F8FAFC;
+    border: 1px solid var(--line);
+    padding: 9px 13px;
+    border-radius: 9px;
+  }
+  .ch-tag {
+    flex-shrink: 0;
+    background: #1E293B;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2.5px 9px;
+    border-radius: 5px;
+  }
+  .cover-right {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cover-svg {
+    width: 100%;
+    max-height: 392px;
+    display: block;
+  }
+  .cover-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  .kpi-card {
+    background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+    border: 1px solid #CBD5E1;
+    border-top: 3.5px solid #1D4ED8;
+    border-radius: 12px;
+    padding: 14px 16px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  }
+  .kpi-card:nth-child(2) { border-top-color: #0F766E; }
+  .kpi-card:nth-child(3) { border-top-color: #C2410C; }
+  .kpi-card:nth-child(4) { border-top-color: #1E3A8A; }
+  .kpi-val {
+    font-size: 29px;
+    font-weight: 850;
+    color: #0F172A;
+    line-height: 1.18;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-val span {
+    font-size: 15px;
+    font-weight: 700;
+    color: #475569;
+  }
+  .kpi-lbl {
+    margin-top: 5px;
+    font-size: 14px;
+    font-weight: 750;
+    color: #1E293B;
+  }
+  .kpi-sub {
+    margin-top: 3px;
+    font-size: 12.2px;
+    color: #64748B;
+    line-height: 1.38;
+  }
+  .cover-footer-tip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    font-size: 12.4px;
+    color: var(--muted);
+  }
+  .cover-footer-tip b { color: #334155; }
+
+  /* Interactive 3D Card (Slide 03) */
+  .interactive-3d-card {
+    background: #FFFFFF;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+  }
+  .i3d-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+    flex-shrink: 0;
+  }
+  .i3d-btns { display: flex; gap: 6px; }
+  .i3d-btn {
+    appearance: none;
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    color: #334155;
+    font-family: var(--font);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .i3d-btn:hover { background: #F1F5F9; color: #0F172A; }
+  .i3d-btn.active {
+    background: #EFF6FF;
+    border-color: #60A5FA;
+    color: #1D4ED8;
+    font-weight: 750;
+  }
+  .i3d-toggles {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #1E293B;
+  }
+  .i3d-toggles label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+  }
+  .i3d-canvas-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    margin: 8px 0;
+    background: #FAFBFD;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    overflow: hidden;
+  }
+  canvas#barrel3dCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+  }
+  canvas#barrel3dCanvas:active { cursor: grabbing; }
+  .i3d-hud {
+    position: absolute;
+    right: 10px;
+    top: 8px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #475569;
+    pointer-events: none;
+  }
+  .i3d-hint {
+    padding: 7px 11px;
+    background: #F8FAFC;
+    border-left: 3.5px solid var(--apple-blue);
+    border-radius: 0 6px 6px 0;
+    font-size: 12.6px;
+    line-height: 1.45;
+    color: #1E293B;
+    flex-shrink: 0;
+  }
+  .i3d-legend {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 7px;
+    padding-top: 6px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: #334155;
+    flex-shrink: 0;
+  }
+  .leg-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  /* Floating Bottom Control Bar */
+  .control-dock {
+    position: fixed;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(17, 19, 24, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+    transition: opacity 0.25s ease, bottom 0.25s ease, left 0.25s ease;
+  }
+  .control-dock.idle { opacity: 0.26; }
+  .control-dock:hover, .control-dock:focus-within { opacity: 1 !important; }
+  body.notes-open.notes-bottom .control-dock { bottom: 204px; }
+  body.notes-open.notes-side .control-dock { left: calc((100vw - 390px) / 2); }
+  .dock-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: #E2E8F0;
+    font-family: var(--font);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease;
+    white-space: nowrap;
+  }
+  .dock-btn:hover { background: rgba(255, 255, 255, 0.14); color: #FFFFFF; }
+  .dock-btn.active { background: #2563EB; color: #FFFFFF; }
+  .dock-sep { width: 1px; height: 16px; background: rgba(255, 255, 255, 0.18); margin: 0 2px; }
+  .dock-page {
+    font-variant-numeric: tabular-nums;
+    color: #FFFFFF;
+    font-weight: 750;
+    min-width: 58px;
+    text-align: center;
+  }
+
+  /* Speaker Notes Drawer */
+  .notes-panel {
+    position: fixed;
+    z-index: 650;
+    background: #161922;
+    color: #F1F5F9;
+    border-color: rgba(255, 255, 255, 0.14);
+    display: none;
+    flex-direction: column;
+    box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.45);
+    user-select: text;
+  }
+  body.notes-open .notes-panel { display: flex; }
+  body.notes-open.notes-bottom .notes-panel {
+    left: 0; right: 0; bottom: 0;
+    height: 196px;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+  }
+  body.notes-open.notes-side .notes-panel {
+    top: 0; right: 0; bottom: 0;
+    width: 390px;
+    border-left: 1px solid rgba(255, 255, 255, 0.15);
+  }
+  .notes-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 18px;
+    background: rgba(255, 255, 255, 0.04);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    flex-shrink: 0;
+  }
+  .notes-hdr-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #93C5FD;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .notes-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .notes-act-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.06);
+    color: #E2E8F0;
+    font-family: var(--font);
+    font-size: 11.8px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .notes-act-btn:hover { background: rgba(255, 255, 255, 0.15); }
+  .notes-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 20px 16px;
+    font-size: 15.5px;
+    line-height: 1.72;
+    color: #E2E8F0;
+  }
+
+  /* 5x2 Single-Screen Thumbnail Directory Grid Modal */
+  .grid-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 800;
+    background: rgba(11, 13, 18, 0.92);
+    backdrop-filter: blur(14px);
+    display: none;
+    flex-direction: column;
+    padding: 24px 36px;
+  }
+  .grid-modal.open { display: flex; }
+  .grid-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    color: #FFFFFF;
+    flex-shrink: 0;
+  }
+  .grid-hdr h3 { margin: 0; font-size: 19px; font-weight: 800; }
+  .grid-close-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 5px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .grid-cards {
+    flex: 1;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    align-content: center;
+    padding-bottom: 8px;
+  }
+  .g-card {
+    background: #1C202B;
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: transform 0.14s ease, border-color 0.14s ease;
+  }
+  .g-card:hover { transform: translateY(-2px); border-color: #60A5FA; }
+  .g-card.current {
+    border-color: #3B82F6;
+    background: #1E293B;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.35);
+  }
+  .g-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.2px;
+    color: #94A3B8;
+  }
+  .g-num { font-weight: 800; color: #60A5FA; }
+  .g-thumb {
+    height: 126px;
+    background: #FFFFFF;
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+  }
+  .g-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .g-thumb-text {
+    font-size: 13px;
+    font-weight: 750;
+    color: #1E3A8A;
+    text-align: center;
+    padding: 0 8px;
+    line-height: 1.45;
+  }
+  .g-title {
+    font-size: 12.6px;
+    font-weight: 650;
+    color: #F1F5F9;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* High-Res 300 DPI Lightbox Modal */
+  .lightbox-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 950;
+    background: rgba(9, 11, 16, 0.94);
+    backdrop-filter: blur(10px);
+    display: none;
+    flex-direction: column;
+  }
+  .lightbox-modal.open { display: flex; }
+  .lb-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 24px;
+    background: rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    color: #F8FAFC;
+    flex-shrink: 0;
+  }
+  .lb-caption {
+    font-size: 14px;
+    font-weight: 650;
+    color: #E2E8F0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .lb-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .lb-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+    font-family: var(--font);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .lb-btn:hover { background: rgba(255, 255, 255, 0.18); }
+  .lb-stage {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+  }
+  .lb-stage:active { cursor: grabbing; }
+  .lb-img-wrap {
+    background: #FFFFFF;
+    padding: 14px;
+    border-radius: 10px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    transform-origin: center center;
+    will-change: transform;
+  }
+  .lb-img-wrap img {
+    display: block;
+    max-width: 90vw;
+    max-height: 82vh;
+    width: auto;
+    height: auto;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  /* 16:9 Vector PDF Print Styles */
+  @page { size: 16in 9in; margin: 0; }
+  @media print {
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    html, body {
+      width: 1600px !important;
+      height: auto !important;
+      overflow: visible !important;
+      background: #FFFFFF !important;
+    }
+    .progress-track, .control-dock, .notes-panel, .grid-modal, .lightbox-modal, .zoom-hint {
+      display: none !important;
+    }
+    .viewport-wrap {
+      position: static !important;
+      display: block !important;
+      width: 1600px !important;
+      height: auto !important;
+      overflow: visible !important;
+    }
+    .deck-stage {
+      position: static !important;
+      width: 1600px !important;
+      height: auto !important;
+      transform: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+    }
+    .slide {
+      position: relative !important;
+      inset: auto !important;
+      width: 1600px !important;
+      height: 900px !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+      pointer-events: auto !important;
+      page-break-after: always !important;
+      break-after: page !important;
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+    }
+    .slide:last-child {
+      page-break-after: auto !important;
+      break-after: auto !important;
+    }
+  }
+</style>
+</head>
+<body class="notes-bottom">
+
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+<div class="viewport-wrap" id="viewportWrap">
+  <main class="deck-stage" id="deckStage">
+    
+    <section class="slide active" data-index="0" data-title="项目组会简报封面（10 页精炼版）" data-chapter="组会简报封面">
+      
+      <div class="cover-slide">
+        <div class="cover-top-bar">
+          <span class="cover-pill"><i class="pill-dot"></i>项目组会简报（10 页精炼版） · 2026 年 10 月浙江衢州高空实飞</span>
+          <span class="cover-meta">1.55 μm 全光纤相干体制 · 无机械扫描三波束下视 · 双盘全谱直存</span>
+        </div>
+
+        <div class="cover-main">
+          <div class="cover-left">
+            <h1 class="cover-title">球载三波束相干测风激光雷达<br/><span>平流层实飞验证与新发现简报</span></h1>
+            <p class="cover-subtitle">
+              近 20 km 极寒低压在轨闭环、无外部风场先验三维风场盲测反演<br/>
+              原始热图现象机理拆解、逆温云盖强散射以及光窗外高空近场急流贯通
+            </p>
+            <div class="cover-highlights">
+              <div class="ch-item"><span class="ch-tag">机理闭环</span>厘清三维斜镜筒“空间异面但平行切片”、热图 &gt;18 km 摆角拉长包络与 20 min 两级断崖</div>
+              <div class="ch-item"><span class="ch-tag">独立盲测</span>无磁罗盘、免外部风场先验，对地自标定残差 0.20–0.31 m/s，极寒往返地面闭环 +0.044 dB</div>
+              <div class="ch-item"><span class="ch-tag">高空新发现</span>挖掘光窗外 350–620 m 近场甜点区，揭示平流层底气溶胶回升并贯通 17.6 km 西风急流</div>
+            </div>
+          </div>
+
+          <div class="cover-right">
+            <svg viewBox="0 0 460 390" class="cover-svg" aria-label="球载三波束下视测风示意图">
+              <defs>
+                <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#EFF6FF"/>
+                  <stop offset="65%" stop-color="#F8FAFC"/>
+                  <stop offset="100%" stop-color="#ECFDF5"/>
+                </linearGradient>
+                <linearGradient id="balloonGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#FFFFFF"/>
+                  <stop offset="55%" stop-color="#DBEAFE"/>
+                  <stop offset="100%" stop-color="#93C5FD"/>
+                </linearGradient>
+              </defs>
+              <rect x="8" y="8" width="444" height="374" rx="18" fill="url(#skyGrad)" stroke="#DBEAFE" stroke-width="1.5"/>
+              <text x="26" y="38" fill="#1E3A8A" font-size="11.2" font-weight="700">平流层顶点</text>
+              <text x="26" y="54" fill="#475569" font-size="10.8" font-weight="600">19.44 km / −78.9 ℃</text>
+              <text x="26" y="69" fill="#475569" font-size="10.8" font-weight="600">气压约 55 hPa</text>
+              <line x1="28" y1="92" x2="432" y2="92" stroke="#CBD5E1" stroke-dasharray="4 4"/>
+
+              <!-- Three laser beams drawn behind text bands for crystal-clear legibility -->
+              <line x1="205" y1="150" x2="112" y2="336" stroke="#0F766E" stroke-width="2.8"/>
+              <line x1="230" y1="150" x2="230" y2="336" stroke="#1D4ED8" stroke-width="3.2"/>
+              <line x1="255" y1="150" x2="348" y2="336" stroke="#C2410C" stroke-width="2.8"/>
+              <circle cx="112" cy="336" r="4.5" fill="#0F766E"/>
+              <circle cx="230" cy="336" r="4.5" fill="#1D4ED8"/>
+              <circle cx="348" cy="336" r="4.5" fill="#C2410C"/>
+
+              <rect x="28" y="176" width="404" height="32" rx="6" fill="rgba(239,246,255,0.93)" stroke="rgba(59,130,246,0.32)" stroke-dasharray="3 3"/>
+              <text x="230" y="196" text-anchor="middle" fill="#1D4ED8" font-size="11.2" font-weight="650">11–14 km 高空西风急流 (~30 m/s · 光窗外近场探针贯通)</text>
+
+              <rect x="28" y="256" width="404" height="46" rx="6" fill="rgba(240,253,250,0.93)" stroke="rgba(15,118,110,0.32)" stroke-dasharray="3 3"/>
+              <text x="230" y="275" text-anchor="middle" fill="#0F766E" font-size="11.2" font-weight="650">0.3–6.1 km 常规三维风场 &amp; 2 km 逆温“暖锅盖”强散射云层</text>
+              <text x="230" y="293" text-anchor="middle" fill="#0F766E" font-size="10.8">1,404 格二维风场 · 47.0 m/(s·km) 强风切变 · 18.2 km 超远测云</text>
+
+              <rect x="28" y="336" width="404" height="26" rx="5" fill="#E2E8F0" stroke="#94A3B8"/>
+              <text x="230" y="353" text-anchor="middle" fill="#1E293B" font-size="11.2" font-weight="700">静止地面硬目标基准（零速自标定 · 自转朝向追踪 · 云层消光背景板）</text>
+
+              <circle cx="230" cy="50" r="28" fill="url(#balloonGrad)" stroke="#3B82F6" stroke-width="1.6"/>
+              <path d="M219,75 L230,90 L241,75" fill="none" stroke="#64748B" stroke-width="1.4"/>
+              <line x1="230" y1="90" x2="230" y2="118" stroke="#475569" stroke-width="1.6"/>
+              <rect x="238" y="96" width="102" height="18" rx="4" fill="#FFFFFF" stroke="#94A3B8"/>
+              <text x="289" y="108.5" text-anchor="middle" fill="#334155" font-size="10" font-weight="650">同绳 1 Hz GPS 探空</text>
+
+              <rect x="190" y="118" width="80" height="32" rx="6" fill="#1E293B" stroke="#0F172A" stroke-width="1.5"/>
+              <text x="230" y="138" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700">三波束雷达桶</text>
+
+              <rect x="44" y="220" width="114" height="22" rx="5.5" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.2"/>
+              <text x="101" y="234.5" text-anchor="middle" fill="#0F766E" font-size="10.5" font-weight="700">通道1 (−15° · 75mm)</text>
+              <rect x="173" y="220" width="114" height="22" rx="5.5" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.2"/>
+              <text x="230" y="234.5" text-anchor="middle" fill="#1D4ED8" font-size="10.5" font-weight="700">通道2 (0° · 200mm)</text>
+              <rect x="302" y="220" width="114" height="22" rx="5.5" fill="#FFFFFF" stroke="#C2410C" stroke-width="1.2"/>
+              <text x="359" y="234.5" text-anchor="middle" fill="#C2410C" font-size="10.5" font-weight="700">通道3 (+15° · 75mm)</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="cover-kpis">
+          <div class="kpi-card">
+            <div class="kpi-val">19.44 <span>/ 18.11 km</span></div>
+            <div class="kpi-lbl">双航次最高飞行海拔</div>
+            <div class="kpi-sub">最低 −78.9 ℃、约 55 hPa 极寒低压硬件零退化</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val">11,810 <span>帧 (8.21 GB)</span></div>
+            <div class="kpi-lbl">三通道全谱直存完整回收</div>
+            <div class="kpi-sub">10-29 套 A 6,161 帧 · 10-31 套 B 94.3 min 零中断</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val">1.03–1.05 <span>m/s</span></div>
+            <div class="kpi-lbl">无先验风廓线盲测均方根误差</div>
+            <div class="kpi-sub">对同球 1 Hz GPS 探空风向中位差仅 2.4°–4.4°</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val">0.3–17.6 <span>km</span></div>
+            <div class="kpi-lbl">高空近场探针与急流贯通测风</div>
+            <div class="kpi-sub">光窗外 350–620 m 甜点区 · ~30 m/s 急流误差 1.73 m/s</div>
+          </div>
+        </div>
+
+        <div class="cover-footer-tip">
+          <span>组会操作：<b>← / → / 空格</b> 翻页 · <b>G</b> 10 页一屏目录 · <b>N</b> 演讲提词稿 · <b>点击任意配图</b> 300 DPI 放大 · <b>第 3 页</b>直接用鼠标拖拽旋转 3D 雷达桶</span>
+          <span>浙江衢州双航次试验 · 组会精炼版</span>
+        </div>
+      </div>
+    
+    </section>
+
+    <section class="slide" data-index="1" data-title="双航次近 20 km 实飞概况、原始 CNR 全景热图及两大现象物理解释" data-chapter="01 · 实飞总览与原始热图">
+      <header class="slide-hdr">
+        <div class="hdr-left">
+          <div class="hdr-top-row">
+            <span class="chapter-pill">01 · 实飞总览与原始热图</span>
+            <span class="metric-pill">11,810 帧原始全貌 · 摆角包络与两级断崖闭环</span>
+          </div>
+          <h2 class="slide-title">双航次近 20 km 实飞概况、原始 CNR 全景热图及两大现象物理解释</h2>
+          <p class="slide-lead">0–23.5 km 下视斜距原始回波信噪比全貌，定量解释“为什么 20 min 附近信号断崖消失”与“为什么 >18 km 有向下摆动扫掠条纹”</p>
+        </div>
+        <div class="hdr-right">
+          <span class="page-num"><b>02</b> / 10</span>
+        </div>
+      </header>
+      <div class="slide-body">
+        
+      <div class="split-lr" style="grid-template-columns: 455px 1fr;">
+        <div class="left-stack">
+          <div class="card-panel compact-pad accent-left-navy">
+            <div class="panel-tag">双航次近 20 km 极端温压实飞与顶部内控线</div>
+            <div class="panel-title">① 运行概况与望远镜镜面光窗反射</div>
+            <ul class="tight-list">
+              <li><b>10-29（套 A）：</b>升至 <b>19.44 km</b>（−78.9 ℃ / 55 hPa）并平飘 30 min，回收 <b>6,161 帧</b>（末段 8 次过温保护均秒级自恢复）。</li>
+              <li><b>10-31（套 B）：</b>升至 <b>18.11 km</b> 切伞下降，<b>94.3 min 连续零中断</b>回收 <b>5,649 帧</b>；顶部 0.23–0.35 km 水平亮线为<b>望远镜镜面与光窗反射</b>。</li>
+            </ul>
+          </div>
+
+          <div class="card-panel compact-pad accent-left-teal">
+            <div class="panel-tag">热图疑问一 · 斜距 0.5–6.0 km 斜带终止</div>
+            <div class="panel-title">② 为什么 20 min 附近大气信号呈断崖消失？</div>
+            <p class="panel-p">大气并非均匀衰减，存在 <b>2.0 km 逆温盖</b>与 <b>5.5 km 洁净层界</b>两级温湿气溶胶断崖；<b>18–20 min</b> 升过 6 km 进入极干洁净区（身边回波 <code>&lt;−27 dB</code>），下方近地浓气溶胶层亦拉远超 5.5 km 隐没，并叠加 <b>3.0 km 处 15→60 m 采样门宽底噪台阶</b>。</p>
+          </div>
+
+          <div class="card-panel compact-pad accent-left-orange">
+            <div class="panel-tag">热图疑问二 · 白虚线 vs 黄点线外包络</div>
+            <div class="panel-title">③ 为什么 &gt;18 km 有向下拖尾及 29 日地面消失？</div>
+            <ul class="tight-list">
+              <li><b>29 日 22–43 min：</b>下方 2.4 km 浓云完全遮断激光，白虚线处真实地面消失；43 min 云薄后恢复<b>云顶+地面双线</b>。</li>
+              <li><b>31 日 &gt;18 km 拖尾：</b>15° 斜束顶点基准斜距已达 <b>19.0 km</b>；急流与 <b>52 min 切伞</b>引发 20°–45° 摆动，将瞬时斜距 <code>R₀+H/cos(摆角)</code> 拉长至 <b>20–24 km</b>（全在<b>黄点线包络</b>内）。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="fig-box">
+          <img class="zoomable" src="figures/fig_b06_full_3ch_cnr_heatmaps.png" alt="两次飞行三通道 0–23.5 km 原始 CNR 全景热图（白虚线：无摆动地面斜距；黄点线：计入吊舱摆角地面外包络）" />
+          <span class="zoom-hint">🔍 点击放大 300 DPI 原图</span>
+        </div>
+      </div>
+    
+      </div>
+    </section>
+
+    <section class="slide" data-index="2" data-title="雷达桶“空间异面、平行竖直切片”三维实时交互与四步盲反演体系" data-chapter="02 · 三维几何与盲反演方法">
+      <header class="slide-hdr">
+        <div class="hdr-left">
+          <div class="hdr-top-row">
+            <span class="chapter-pill">02 · 三维几何与盲反演方法</span>
+            <span class="metric-pill">Web 内嵌实时 3D 模型 · 双门槛质控盲反演</span>
+          </div>
+          <h2 class="slide-title">雷达桶“空间异面、平行竖直切片”三维实时交互与四步盲反演体系</h2>
+          <p class="slide-lead">直接用鼠标拖拽旋转或切换四视图，直观验证“前后错位避让大镜筒、三片平行切片 Y 向零倾角、±15° 对称反倾抵消”及双门槛盲反演流程</p>
+        </div>
+        <div class="hdr-right">
+          <span class="page-num"><b>03</b> / 10</span>
+        </div>
+      </header>
+      <div class="slide-body">
+        
+      <div class="split-lr" style="grid-template-columns: 450px 1fr;">
+        <div class="left-stack">
+          <div class="card-panel compact-pad accent-left-navy">
+            <div class="panel-tag">三维装配真源 (qzsy.stp) · 请点右侧“侧视图 YZ”验证</div>
+            <div class="panel-title">① 异面避让主镜筒，但分处三片平行竖直切片</div>
+            <p class="panel-p">为避免两支 Ø75 mm 斜镜筒上端撞上中央 Ø200 mm 主镜，两小镜沿 45° 对角线前后错开 <b>Y = ±148.5 mm</b>；三束激光虽<b>空间异面</b>，但分处三片平行竖直切片（<b>Y 向倾角全为 0°</b>），沿 ±X 对称外倾 15° 使远场水平风相加严格抵消：</p>
+            <div class="formula-pill">V₁ + V₃ = 2 · cos15° · V₂ ≈ 1.932 · V₂</div>
+          </div>
+
+          <div class="card-panel compact-pad accent-left-teal">
+            <div class="panel-tag">信号提峰与客观质控（74 万噪声门 + 12 万组互验）</div>
+            <div class="panel-title">② 扣斜坡底噪 + 细门脉宽合并 + 双门槛把关</div>
+            <p class="panel-p">逐帧用 0–150 m 与 21–27 km 无回波区扣接收机斜坡底噪，将近场 15 m 细门按 120 m 激光脉宽合并平滑；锁定双门槛：<b>峰高 ≥ 背景起伏 4.6 倍</b>（防误报 0.6%）且 <b>CNR ≥ −16.5 dB</b>（三路同层互验偏差 ~0.10 m/s）。</p>
+          </div>
+
+          <div class="card-panel compact-pad accent-left-orange">
+            <div class="panel-tag">防数据泄露 · 100% 独立盲测</div>
+            <div class="panel-title">③ 无罗盘自转扫描与严格盲测隔离准则</div>
+            <p class="panel-p">吊舱未装磁罗盘，借静止地面定零速、靠绕绳自然旋转扫描全方位风场；<b>反演全程严禁读取同球探空风与 ERA5T 再分析场</b>。</p>
+          </div>
+        </div>
+
+        <div class="interactive-3d-card" id="barrel3dCard">
+          <div class="i3d-toolbar">
+            <div class="i3d-btns">
+              <button type="button" id="b3dBtnPersp" class="i3d-btn active">三维立体透视</button>
+              <button type="button" id="b3dBtnXY" class="i3d-btn">俯视图 XY (45°错位)</button>
+              <button type="button" id="b3dBtnXZ" class="i3d-btn">正视图 XZ (±15°对称)</button>
+              <button type="button" id="b3dBtnYZ" class="i3d-btn">侧视图 YZ (三平行切片)</button>
+            </div>
+            <div class="i3d-toggles">
+              <label><input type="checkbox" id="b3dChkCollapse" /> 平移方向矢量至同一点 (ΔY→0)</label>
+              <label><input type="checkbox" id="b3dChkSlices" checked /> 显示平行切片</label>
+            </div>
+          </div>
+
+          <div class="i3d-canvas-wrap">
+            <canvas id="barrel3dCanvas"></canvas>
+            <div class="i3d-hud">🖱 左键拖拽自由旋转 · 滚轮缩放（不触发翻页）</div>
+          </div>
+
+          <div class="i3d-hint" id="b3dHint">
+            <b>三维透视说明：</b>两支 75 mm 斜镜筒前后错开 <b>±148.5 mm</b> 从 200 mm 主镜筒两侧绕过；三条出射激光束分处在<b>三片完全平行的竖直切片</b>内（空间异面，但 Y 向倾角全为 0°）。
+          </div>
+
+          <div class="i3d-legend">
+            <span><i class="leg-dot" style="background:#0F766E"></i><b>通道1 (Ø75mm)：</b>Y = +148.5 mm，沿 −X 倾 15°</span>
+            <span><i class="leg-dot" style="background:#1D4ED8"></i><b>通道2 (Ø200mm)：</b>Y = 0 mm，正下视 0°</span>
+            <span><i class="leg-dot" style="background:#C2410C"></i><b>通道3 (Ø75mm)：</b>Y = −148.5 mm，沿 +X 倾 15°</span>
+          </div>
+        </div>
+      </div>
+    
+      </div>
+    </section>
+
+    <section class="slide" data-index="3" data-title="三通道地面联合自标定、无罗盘自转朝向追踪与极寒往返零退化验证" data-chapter="02 · 在轨标定与稳定性闭环">
+      <header class="slide-hdr">
+        <div class="hdr-left">
+          <div class="hdr-top-row">
+            <span class="chapter-pill">02 · 在轨标定与稳定性闭环</span>
+            <span class="metric-pill">对地残差 0.20–0.31 m/s · 地面往返闭环 +0.044 dB</span>
+          </div>
+          <h2 class="slide-title">三通道地面联合自标定、无罗盘自转朝向追踪与极寒往返零退化验证</h2>
+          <p class="slide-lead">静止地面硬目标回波实现在轨零频闭合与碎云遮挡补全，无磁罗盘连续还原双航次自转方位，内外双判据证实 −78.9 ℃ 往返无退化</p>
+        </div>
+        <div class="hdr-right">
+          <span class="page-num"><b>04</b> / 10</span>
+        </div>
+      </header>
+      <div class="slide-body">
+        
+      <div class="stack-tb">
+        <div class="fig-box" style="flex: 1 1 auto;">
+          <img class="zoomable" src="figures/fig_b02_calibration_and_azimuth_tracking.png" alt="三通道地面标定残差与双航次吊舱自转朝向连续追踪" />
+          <span class="zoom-hint">🔍 点击放大 300 DPI 原图</span>
+        </div>
+
+        <div class="bottom-split" style="grid-template-columns: repeat(3, 1fr); gap: 16px;">
+          <div class="card-panel compact-pad accent-left-navy">
+            <div class="panel-title">① 对地零速定标与碎云补全（图 a）</div>
+            <p class="panel-p">中央束对接 GPS 升降速度后对静止地面残差仅 <b>0.20 / 0.31 m/s</b>；三路相对零频锁齐在 <b>0.023–0.026 m/s</b>。单束遇局部碎云遮挡时代数补全盲测误差仅 <b>0.11–0.21 m/s</b>。</p>
+          </div>
+
+          <div class="card-panel compact-pad accent-left-orange">
+            <div class="panel-title">② 双航次无罗盘自转连续追踪（图 b、c）</div>
+            <p class="panel-p">融合同帧两侧斜束对静止地面的多普勒速度差（灰点）与多层大气旋转调制信号，按 3° 步进连续锁定每秒吊舱方位角，精准刻画 <b>29 日悬索快速退捻</b>与 <b>31 日平稳自转</b>。</p>
+          </div>
+
+          <div class="card-panel compact-pad accent-left-teal">
+            <div class="panel-title">③ 近 20 km 极寒往返硬件零退化</div>
+            <p class="panel-p">内控<b>望远镜镜面与光窗反射</b>升降中位差仅 <b>+0.10~+0.26 dB</b>；外控地面回波 <code>Q450</code> 在 4–16 km 连续 12 层升降往返中位差仅 <b>+0.044 dB</b>（29 日末段减弱系飘入浙西南山地）。</p>
+          </div>
+        </div>
+      </div>
+    
+      </div>
+    </section>
+
+    <section class="slide" data-index="4" data-title="无外部先验一维全高度风廓线盲测验证（对同球 1 Hz GPS 探空）" data-chapter="03 · 核心风场盲测验证">
+      <header class="slide-hdr">
+        <div class="hdr-left">
+          <div class="hdr-top-row">
+            <span class="chapter-pill">03 · 核心风场盲测验证</span>
+            <span class="metric-pill">RMSE = 1.03–1.05 m/s · 风向中位差 2.4°–4.4°</span>
+          </div>
+          <h2 class="slide-title">无外部先验一维全高度风廓线盲测验证（对同球 1 Hz GPS 探空）</h2>
+          <p class="slide-lead">50 m 垂直步长独立反演水平风速、风向及东西 u / 南北 v 分量，直接与同吊索 1 Hz GPS 探空及欧洲中心 ERA5T 再分析场盲测比对</p>
+        </div>
+        <div class="hdr-right">
+          <span class="page-num"><b>05</b> / 10</span>
+        </div>
+      </header>
+      <div class="slide-body">
+        
+      <div class="split-lr" style="grid-template-columns: 450px 1fr;">
+        <div class="left-stack">
+          <div class="kpi-duo">
+            <div class="mini-kpi blue">
+              <div class="mk-lbl">10 月 29 日盲测 (106 层)</div>
+              <div class="mk-val">1.05 <span>m/s</span></div>
+              <div class="mk-sub">r = 0.992 · 风向中位差 4.4°</div>
+            </div>
+            <div class="mini-kpi teal">
+              <div class="mk-lbl">10 月 31 日盲测 (113 层)</div>
+              <div class="mk-val">1.03 <span>m/s</span></div>
+              <div class="mk-sub">r = 0.946 · 风向中位差 2.4°</div>
+            </div>
+          </div>
+
+          <div class="card-panel compact-pad accent-left-navy">
+            <div class="panel-title">精细风矢量结构显著优于 ERA5T 再分析</div>
+            <ul class="tight-list">
+              <li><b>u / v 分量高度贴合：</b>0.33–6.13 km 全高度层内，东西风 <code>u</code>、南北风 <code>v</code> 急流峰值与风向顺转折点均与同球 1 Hz GPS 探空高度一致。</li>
+              <li><b>优于粗网格背景场：</b>ERA5T 再分析场对同球探空自身风速误差达 <b>1.70–1.91 m/s</b>，平滑低估了 2.1 km 低空急流。</li>
+            </ul>
+          </div>
+
+          <div class="card-panel compact-pad">
+            <div class="panel-title">无先验反演风场对同球探空及 ERA5T 盲测汇总</div>
+            <table class="clean-tbl mini-tbl">
+              <thead>
+                <tr><th>航次与产品</th><th>高度 / 样本</th><th>对探空 RMSE / MAE</th><th>相关 r</th><th>风向差</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><b>29 日一维廓线</b></td><td>0.33–6.13 km (106层)</td><td><b>1.05</b> / 0.77 m/s</td><td>0.992</td><td><b>4.4°</b></td></tr>
+                <tr><td><b>29 日二维风场</b></td><td>0.30–6.00 km (396格)</td><td><b>0.90</b> / 0.70 m/s</td><td>0.985</td><td>5.2°</td></tr>
+                <tr><td><b>31 日一维廓线</b></td><td>0.33–5.93 km (113层)</td><td><b>1.03</b> / 0.67 m/s</td><td>0.946</td><td><b>2.4°</b></td></tr>
+                <tr><td><b>31 日二维上升</b></td><td>0.30–5.85 km (603格)</td><td><b>1.39</b> / 0.88 m/s</td><td>0.927</td><td>3.6°</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="fig-box">
+          <img class="zoomable" src="figures/fig05_1d_wind_profiles_validation.png" alt="双航次无先验反演一维全高度风廓线与同球 1 Hz GPS 探空及 ERA5T 盲测对比" />
+          <span class="zoom-hint">🔍 点击放大 300 DPI 原图</span>
+        </div>
+      </div>
+    
+      </div>
+    </section>
+
+    <section class="slide" data-index="5" data-title="全量二维风场幕布（1,404 格）及昼夜热对流、急流强风切变实测" data-chapter="03 · 二维风场与中小尺度动力">
+      <header class="slide-hdr">
+        <div class="hdr-left">
+          <div class="hdr-top-row">
+            <span class="chapter-pill">03 · 二维风场与中小尺度动力</span>
+            <span class="metric-pill">1,404 格二维风场 · 双光路垂风差 0.015 m/s · 切变 47 m/(s·km)</span>
+          </div>
+          <h2 class="slide-title">全量二维风场幕布（1,404 格）及昼夜热对流、急流强风切变实测</h2>
+          <p class="slide-lead">60 s × 150 m 网格刻画升降全程空间风演变，并汇总同站正午热对流双光路垂风互证与夜间 2.1 km 低空急流强垂直切变</p>
+        </div>
+        <div class="hdr-right">
+          <span class="page-num"><b>06</b> / 10</span>
+        </div>
+      </header>
+      <div class="slide-body">
+        
+      <div class="split-lr" style="grid-template-columns: 495px 1fr;">
+        <div class="left-stack">
+          <div class="card-panel compact-pad accent-left-navy">
+            <div class="panel-title">① 1,404 格全量二维风场与空间演变捕捉（右图）</div>
+            <ul class="tight-list">
+              <li><b>全航程剖面幕布：</b>29 日上升 <b>396 格</b> + 31 日升降全程 <b>1,008 格</b>，捕捉 31 日切伞东漂后 <b>1.0–2.5 km 低空转为偏南风并明显增强</b>的局地空间差异。</li>
+              <li><b>999 格分信噪比盲测：</b>良好信号区（&gt;−11 dB）误差 <b>0.76–1.07 m/s</b>；延伸至 −16.5 dB 弱信号边缘仍稳控在 <b>1.17–1.64 m/s</b>。</li>
+            </ul>
+          </div>
+
+          <div class="card-panel compact-pad accent-left-orange">
+            <div class="panel-title">② 同站正午热对流泡与双光路垂风本底互证</div>
+            <p class="panel-p">31 日正午地面垂直对天连续捕获 <b>+1.5 ~ +2.0 m/s</b> 上升热泡与下沉补偿环流（受 1.25 km 逆温盖阻挡，夜航转静稳至 ±0.25 m/s）；<b>200 mm 与 75 mm</b> 独立光路同时同高垂风差仅 <b>0.015 m/s</b>，实测随机本底噪声 <b>0.08–0.09 m/s</b>。</p>
+          </div>
+
+          <div class="card-panel compact-pad accent-left-teal">
+            <div class="panel-title">③ 夜间 2.1 km 低空急流下缘强垂直风切变</div>
+            <p class="panel-p">精细分辨 31 日 <b>2.05–2.25 km</b> 低空急流下缘峰值达 <b>47.0 m/(s·km)</b> 的薄层强风切变（高度仅升 200 m 风速猛增近 6 m/s，触发局部气流翻滚混合），高出粗网格 ERA5T 平滑值（~7 m/(s·km)）近 <b>6 倍</b>。</p>
+          </div>
+        </div>
+
+        <div class="fig-box">
+          <img class="zoomable" src="figures/fig_b10_full_2d_wind_fields.png" alt="全量二维水平风速、风向时空幕布及 999 个配对格点分信噪比误差评估" />
+          <span class="zoom-hint">🔍 点击放大 300 DPI 原图</span>
+        </div>
+      </div>
+    
+      </div>
+    </section>
+
+    <section class="slide" data-index="6" data-title="边界层顶逆温“暖锅盖”强散射机理（为何比地面还亮）与真实层厚" data-chapter="04 · 大气结构机理">
+      <header class="slide-hdr">
+        <div class="hdr-left">
+          <div class="hdr-top-row">
+            <span class="chapter-pill">04 · 大气结构机理</span>
+            <span class="metric-pill">云盖峰值 +22.7 dB · 双程遮暗地面 · 真实层厚 34 / 105 m</span>
+          </div>
+          <h2 class="slide-title">边界层顶逆温“暖锅盖”强散射机理（为何比地面还亮）与真实层厚</h2>
+          <p class="slide-lead">揭示逆温锁水成云微滴强散射、双程遮暗下方地面及近距平方优势三大成因，并利用硬地面实测脉宽反卷积还原真实散射层厚度</p>
+        </div>
+        <div class="hdr-right">
+          <span class="page-num"><b>07</b> / 10</span>
+        </div>
+      </header>
+      <div class="slide-body">
+        
+      <div class="split-lr" style="grid-template-columns: 450px 1fr;">
+        <div class="left-stack">
+          <div class="card-panel compact-pad accent-left-orange">
+            <div class="panel-tag">原因一 · 暖盖锁水吸湿凝结</div>
+            <div class="panel-title">① 为什么逆温盖顶回波如此强烈？</div>
+            <p class="panel-p">并非地面本身弱（无遮挡同距 1.5 km 地面达 <b>+27.8 dB</b>），而是 <b>+3.1~+3.4 ℃</b> 逆温“暖锅盖”锁住下方水汽，使盖底相对湿度飙升至 <b>91.6%–95.0%</b>，凝结成高密度液态微云滴，散射比干空气暴增百至千倍（峰值 <b>+22.7 dB</b>）。</p>
+          </div>
+
+          <div class="card-panel compact-pad accent-left-navy">
+            <div class="panel-tag">原因二与三 · 为什么热图上看起来比地面还亮？</div>
+            <div class="panel-title">② “双程遮光衰减 + 近距平方占优”双重效应</div>
+            <p class="panel-p">气球升过逆温盖后，打向地面的激光必须<b>往返穿透云盖两次</b>，地面被双程削弱 <b>6–30 dB</b>（遮暗甚至遮断），而云盖顶直面无衰减激光；同时云盖离雷达比地面近 2.4 km（在 3.5 km 高度享约 <b>10 dB</b> 近距优势）。</p>
+          </div>
+
+          <div class="card-panel compact-pad accent-left-teal">
+            <div class="panel-tag">硬地面脉冲基准反卷积</div>
+            <div class="panel-title">③ 扣除脉冲固有展宽，还原真实薄层厚度</div>
+            <p class="panel-p">利用同航次硬地面回波实测激光脉冲固有展宽（67.1–68.2 m）并扣除，还原真实物理层厚：<b>29 日静稳强逆温薄盖仅 ~34 m</b>，<b>31 日受急流强风切变翻滚拉宽至 105.3 m</b>。</p>
+          </div>
+        </div>
+
+        <div class="fig-box">
+          <img class="zoomable" src="figures/fig_b11_inversion_cap_plain.png" alt="逆温盖顶与探空温湿精确对齐及扣除硬地面脉冲展宽前后散射层真实厚度还原" />
+          <span class="zoom-hint">🔍 点击放大 300 DPI 原图</span>
+        </div>
+      </div>
+    
+      </div>
+    </section>
+
+    <section class="slide" data-index="7" data-title="平流层 18.2 km 超远下视云顶追踪、山势地形抬升与地面背景板消光" data-chapter="04 · 平流层超远距测云">
+      <header class="slide-hdr">
+        <div class="hdr-left">
+          <div class="hdr-top-row">
+            <span class="chapter-pill">04 · 平流层超远距测云</span>
+            <span class="metric-pill">18.2 km 下视锁定 1,174 帧 · 直测双程云消光 4.5–16 dB</span>
+          </div>
+          <h2 class="slide-title">平流层 18.2 km 超远下视云顶追踪、山势地形抬升与地面背景板消光</h2>
+          <p class="slide-lead">10 月 29 日从 19 km 平流层向下隔 18.2 km 连续锁定层积云顶，捕捉浙西南山地地形抬升并借平坦地面“背景板”直测云层双程消光</p>
+        </div>
+        <div class="hdr-right">
+          <span class="page-num"><b>08</b> / 10</span>
+        </div>
+      </header>
+      <div class="slide-body">
+        
+      <div class="stack-tb">
+        <div class="fig-box" style="flex: 1 1 auto;">
+          <img class="zoomable" src="figures/fig_b04_stratospheric_cloud_and_extinction.png" alt="10 月 29 日平流层 18.2 km 远距锁定云顶、浙西南山地抬升及借平坦地面背景板直测云层消光" />
+          <span class="zoom-hint">🔍 点击放大 300 DPI 原图</span>
+        </div>
+
+        <div class="bottom-split" style="grid-template-columns: repeat(3, 1fr); gap: 16px;">
+          <div class="card-panel compact-pad accent-left-navy">
+            <div class="panel-title">① 18.2 km 超远距精准锁定云顶（图 a 前段）</div>
+            <p class="panel-p">29 日升至 19 km 平流层后向下隔着 <b>16.5–18.2 km</b> 斜距，连续 <b>1,174 帧</b>清晰锁定海拔 <b>2.38 km</b> 层积云顶（对应探空 &gt;94% 高湿顶界），三路同帧云顶互差中位数仅 <b>21 m</b>。</p>
+          </div>
+
+          <div class="card-panel compact-pad accent-left-teal">
+            <div class="panel-title">② 捕捉浙西南山地地形抬升云顶（图 a 中段）</div>
+            <p class="panel-p">随气球向东南飘出衢州平坦盆地（地面约 75 m）、进入海拔 <b>&gt;450 m</b> 的浙西南陡峭山地，山势迎风抬升使层积云顶由 <b>2.35–2.45 km</b> 同步爬升至 <b>2.8–3.4 km</b>。</p>
+          </div>
+
+          <div class="card-panel compact-pad accent-left-orange">
+            <div class="panel-title">③ 借平坦地面“背景板”直测云消光（图 b）</div>
+            <p class="panel-p">无需假设云滴粒径与激光雷达比，直接对比半透明云与无云区下方平坦地面 <code>Q450</code> 回波亏损，实测薄云期双程遮光衰减 <b>4.5–9.0 dB</b>（单程透射率 35%–60%）、浓云边缘达 <b>12–16 dB</b>。</p>
+          </div>
+        </div>
+      </div>
+    
+      </div>
+    </section>
+
+    <section class="slide" data-index="8" data-title="8–19.4 km 光窗外近场探针：1–18 km 气溶胶剖面与 17.6 km 急流贯通" data-chapter="05 · 高空近场探测新发现">
+      <header class="slide-hdr">
+        <div class="hdr-left">
+          <div class="hdr-top-row">
+            <span class="chapter-pill">05 · 高空近场探测新发现</span>
+            <span class="metric-pill">350–620 m 甜点区 · ≥8 km 检出 99.8% · 急流 RMSE 1.73 m/s</span>
+          </div>
+          <h2 class="slide-title">8–19.4 km 光窗外近场探针：1–18 km 气溶胶剖面与 17.6 km 急流贯通</h2>
+          <p class="slide-lead">挖掘离机 350–620 m 收发视场交叠甜点区，揭示平流层底背景气溶胶层回升，并将光学测风廓线一路贯通至 17.6 km 高空西风急流</p>
+        </div>
+        <div class="hdr-right">
+          <span class="page-num"><b>09</b> / 10</span>
+        </div>
+      </header>
+      <div class="slide-body">
+        
+      <div class="split-lr" style="grid-template-columns: 450px 1fr;">
+        <div class="left-stack">
+          <div class="card-panel compact-pad accent-left-navy">
+            <div class="panel-tag">图 (a)(b) · 真伪闭环检验</div>
+            <div class="panel-title">① 光窗外 350–620 m 近场甜点区并非零信号</div>
+            <p class="panel-p">避开 0–165 m 镜面光窗反射盲区后，在离机 <b>350–620 m</b> 收发交叠甜点区（75 mm 峰值 ~380 m，200 mm ~545 m）发现直达 <b>19.4 km</b> 的真实大气多普勒峰（−20~−25 dB）；31 日 ≥8 km 升降检出率达 <b>99.8%</b>（902/904 帧，与 GPS 升速 <b>r = 0.996</b>）。</p>
+          </div>
+
+          <div class="card-panel compact-pad accent-left-teal">
+            <div class="panel-tag">图 (c) · 随球 400 m 原位光学探针</div>
+            <div class="panel-title">② 1–18 km 气溶胶垂直廓线与平流层底回升</div>
+            <p class="panel-p">固定离球 400 m 消除距离衰减影响，完整测出：0–2 km 浓边界层 → <b>8–12 km 对流层高层极洁净谷值（−24.5 dB）</b> → <b>15–18 km 平流层底硫酸盐背景气溶胶层（Junge 层）逆势回升 +2.5~3 dB</b>（双航次与升降双向重现）。</p>
+          </div>
+
+          <div class="card-panel compact-pad accent-left-orange">
+            <div class="panel-tag">图 (d) · 0.3–17.6 km 全高程风廓线贯通</div>
+            <div class="panel-title">③ 贯通刻画 6.0–17.6 km 近 30 m/s 西风急流</div>
+            <p class="panel-p">对两侧 75 mm 斜束近场弱频移沿高度做多帧旋转拟合，在 <b>6.0–17.6 km 共 17 个高空层</b>独立反演出近 <b>30 m/s</b> 西风急流先增后减全过程，对同球探空盲测 <b>RMSE = 1.73 m/s</b>（<b>r = 0.930</b>）。</p>
+          </div>
+        </div>
+
+        <div class="fig-box">
+          <img class="zoomable" src="figures/fig_b13_stratospheric_nearfield_probe.png" alt="8–19.4 km 光窗外近场探针：收发交叠剖面、GPS 升降真伪验证、1–18 km 气溶胶垂直结构与 17.6 km 西风急流贯通" />
+          <span class="zoom-hint">🔍 点击放大 300 DPI 原图</span>
+        </div>
+      </div>
+    
+      </div>
+    </section>
+
+    <section class="slide" data-index="9" data-title="75 / 200 mm 异口径实飞对比结论、国际参考定位与二期三大改造任务" data-chapter="05 · 口径结论与二期改造">
+      <header class="slide-hdr">
+        <div class="hdr-left">
+          <div class="hdr-top-row">
+            <span class="chapter-pill">05 · 口径结论与二期改造</span>
+            <span class="metric-pill">75 mm 自由大气反超 +1.6~2.1 dB · 二期直指 0–19 km 连续廓线</span>
+          </div>
+          <h2 class="slide-title">75 / 200 mm 异口径实飞对比结论、国际参考定位与二期三大改造任务</h2>
+          <p class="slide-lead">同机实测揭示 75 mm 自由大气反超 200 mm 工程规律，明确全 75 mm 轻量化多向斜束、双天线高频防抖与近场脉宽匹配三大升级路径</p>
+        </div>
+        <div class="hdr-right">
+          <span class="page-num"><b>10</b> / 10</span>
+        </div>
+      </header>
+      <div class="slide-body">
+        
+      <div class="stack-tb">
+        <div class="fig-box" style="flex: 1 1 auto;">
+          <img class="zoomable" src="figures/fig_b12_aperture_75_vs_200_sky.png" alt="同机同脉冲异口径实测对比：(a) 地面垂直对天多时段 75 mm 占优，(b) 高空实飞下视主力测风区 75 mm 高出 2–5 dB" />
+          <span class="zoom-hint">🔍 点击放大 300 DPI 原图</span>
+        </div>
+
+        <div class="bottom-split" style="grid-template-columns: repeat(4, 1fr); gap: 14px;">
+          <div class="card-panel compact-pad accent-left-navy">
+            <div class="panel-title">实测结论与国际定位</div>
+            <ul class="tight-list">
+              <li><b>75 mm 反超 200 mm：</b>200 mm 无调焦且近场散焦/光纤失配重，自由大气中 <b>75 mm 高出 +1.6~+2.1 dB</b>、测程远 19%–26%。</li>
+              <li><b>精度定位：</b>盲测 <b>1.03–1.05 m/s</b> 与国际大型机载系统（DAWN / HEDWIG 0.9–1.5 m/s）处同一精度区间。</li>
+            </ul>
+          </div>
+
+          <div class="card-panel compact-pad accent-left-teal">
+            <div class="panel-title">改造 ① 全 75 mm 多向斜束</div>
+            <ul class="tight-list">
+              <li><b>取消笨重 200 mm 主镜</b>，改用 <b>3–4 支全 Ø75 mm 轻量化镜筒</b>（1.5–2.0 km 对焦），大幅减重降热消除过温停机。</li>
+              <li>外倾角由 15° 增至 <b>22°–25°</b>，实现<b>单帧瞬时三维风解算</b>。</li>
+            </ul>
+          </div>
+
+          <div class="card-panel compact-pad accent-left-orange">
+            <div class="panel-title">改造 ② 双天线 + 高频防抖</div>
+            <ul class="tight-list">
+              <li>桶盖内贴 <b>&lt;150 g 双天线 GPS 航向板</b>直接提供无漂移绝对航向，解耦无地面参考帧。</li>
+              <li>FPGA 增设 <b>10–20 Hz 短时子谱输出</b>，冻结切伞大摆角模糊，打通<b>升降双风廓线</b>。</li>
+            </ul>
+          </div>
+
+          <div class="card-panel compact-pad accent-left-blue">
+            <div class="panel-title">改造 ③ 近场脉宽匹配采集</div>
+            <ul class="tight-list">
+              <li>针对高空近场 15 m 细门切碎 800 ns（120 m）脉冲痛点，在 <b>200–1200 m</b> 增设<b>等脉宽滑窗匹配累加支路</b>。</li>
+              <li>预计追回 <b>+6~8 dB</b> 信噪比，拓展 <b>0–19 km</b> 连续风廓线。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="control-dock" id="controlDock" aria-label="幻灯片放映控制栏">
+  <button type="button" class="dock-btn" id="btnPrev" title="上一页 (← / PageUp)">◀ 上一页</button>
+  <button type="button" class="dock-btn dock-page" id="btnPageIndicator" title="点击打开缩略目录 (G)">01 / 10</button>
+  <button type="button" class="dock-btn" id="btnNext" title="下一页 (→ / Space / PageDown)">下一页 ▶</button>
+  <span class="dock-sep"></span>
+  <button type="button" class="dock-btn" id="btnGrid" title="缩略目录网格跳页 (G)">⊞ 目录 (G)</button>
+  <button type="button" class="dock-btn" id="btnNotes" title="开关演讲者提词讲稿 (N)">💬 讲稿 (N)</button>
+  <button type="button" class="dock-btn" id="btnFullscreen" title="全屏放映 (F)">⛶ 全屏 (F)</button>
+  <button type="button" class="dock-btn" id="btnPrint" title="16:9 矢量打印或另存为 PDF">🖨 导出 PDF</button>
+</nav>
+
+<aside class="notes-panel" id="notesPanel" aria-label="演讲者提词讲稿">
+  <div class="notes-hdr">
+    <div class="notes-hdr-title" id="notesTitle">组会提词稿 · 第 01 页</div>
+    <div class="notes-actions">
+      <button type="button" class="notes-act-btn" id="btnNotesPos" title="切换底部或右侧停靠 (S)">⇄ 切换至右侧栏</button>
+      <button type="button" class="notes-act-btn" id="btnFontMinus" title="缩小字号">A−</button>
+      <button type="button" class="notes-act-btn" id="btnFontPlus" title="放大字号">A+</button>
+      <button type="button" class="notes-act-btn" id="btnNotesClose" title="关闭讲稿 (N)">✕ 关闭</button>
+    </div>
+  </div>
+  <div class="notes-body" id="notesBody"></div>
+</aside>
+
+<div class="grid-modal" id="gridModal" role="dialog" aria-label="幻灯片目录网格">
+  <div class="grid-hdr">
+    <h3>组会简报总览目录（共 10 页 · 点击任意卡片直达）</h3>
+    <button type="button" class="grid-close-btn" id="btnGridClose">✕ 关闭目录 (Esc / G)</button>
+  </div>
+  <div class="grid-cards" id="gridCards"></div>
+</div>
+
+<div class="lightbox-modal" id="lightboxModal" role="dialog" aria-label="300 DPI 配图高清放大灯箱">
+  <div class="lb-toolbar">
+    <div class="lb-caption" id="lbCaption">300 DPI 原图高清预览</div>
+    <div class="lb-controls">
+      <span style="font-size:12px;color:#94A3B8;margin-right:6px;">滚轮缩放 · 拖拽平移看坐标细节</span>
+      <button type="button" class="lb-btn" id="btnLbZoomOut">− 缩小</button>
+      <button type="button" class="lb-btn" id="btnLbReset">100% 适配</button>
+      <button type="button" class="lb-btn" id="btnLbZoomIn">+ 放大</button>
+      <button type="button" class="lb-btn" id="btnLbClose" style="background:#DC2626;border-color:#EF4444;">✕ 关闭 (Esc)</button>
+    </div>
+  </div>
+  <div class="lb-stage" id="lbStage">
+    <div class="lb-img-wrap" id="lbImgWrap">
+      <img id="lbImg" src="" alt="高清放大配图" />
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const SLIDE_META = [{"num":1,"is3D":false,"chapter":"组会简报封面","title":"项目组会简报封面（10 页精炼版）","thumbImg":"","notes":"各位老师、同学好！今天组会用 10 页精炼幻灯片向大家汇报球载三波束相干测风激光雷达衢州双航次高空实飞与数据挖掘成果。两套无机械扫描三波束载荷先后升至海拔 19.44 公里和 18.11 公里，在零下 78.9 摄氏度、55 百帕极端环境下完整回收了 11,810 帧原始功率谱。在不读取探空风先验的条件下，0.3 到 6.1 公里风廓线盲测均方根误差仅 1.03 至 1.05 米每秒；同时我们把大家关心的三维斜镜筒异面排布几何、热图 18 公里外拖尾、20 分钟信号断崖、逆温盖顶为什么比地面亮，以及 8 到 19.4 公里光窗外近场探针结果全部做了定量闭环。"},{"num":2,"is3D":false,"chapter":"01 · 实飞总览与原始热图","title":"双航次近 20 km 实飞概况、原始 CNR 全景热图及两大现象物理解释","thumbImg":"figures/fig_b06_full_3ch_cnr_heatmaps.png","notes":"第 2 页把两次飞行概况和大家最关心的原始热图现象放在一起看。左列 10 月 29 日飞到 19.44 公里并平飘半小时，22 到 43 分钟飞越浓云区时激光无法穿透，白虚线上的地面回波消失，43 分钟云薄后变成云顶和地面双线并存；右列 10 月 31 日晴空条件下全程 94.3 分钟零中断。针对右列热图的两个疑问：第一，为什么 20 分钟附近信号一下子没了？因为大气在海拔 2.0 公里逆温盖和 5.5 公里洁净层顶存在两级湿度与气溶胶断崖，20 分钟气球升过 6 公里进入极干洁净区，身边空气回波跌破负 27 分贝，同时近地浓气溶胶层离气球已超过 5.5 公里自然隐没，再加上 3.0 公里处距离门从 15 米切到 60 米的底噪台阶。第二，为什么 18 公里外有向下拖尾？因为 15 度斜束在 18.11 公里顶点不晃时地面斜距就已达到 19.0 公里，穿过高空急流和 52 分钟切伞瞬间吊舱发生 20 到 45 度钟摆晃动，把瞬时地面斜距动态拉长到 20 至 24 公里，所有条纹严格包络在实测摆角算出的黄点线以内。"},{"num":3,"is3D":true,"chapter":"02 · 三维几何与盲反演方法","title":"雷达桶“空间异面、平行竖直切片”三维实时交互与四步盲反演体系","thumbImg":"figures/fig_b15_3d_barrel_skew_beams.png","notes":"第 3 页汇报雷达桶真实三维光束几何与无先验四步反演思路，右边是直接内嵌在幻灯片里的实时三维交互模型，组会现场可以用鼠标任意拖拽旋转或一键切换俯视、正视、侧视图。为什么三束光不共面？因为桶中央是 200 毫米大镜筒，两支 75 毫米斜镜筒为了避免上端撞上主镜，沿 45 度对角线前后错开了正负 148.5 毫米。点一下“侧视图 YZ”就能一眼看清：三束出射光分处在三片完全平行的竖直切片里，前后 Y 方向倾角全部严格等于 0 度！探测几百米到几公里外同层大气时，15 厘米间距完全可忽略，两侧水平风分量一正一负相加彻底抵消。信号处理上，我们先扣接收机斜坡底噪、合并近场 15 米细门脉冲能量，再用峰高 4.6 倍起伏和信噪比负 16.5 分贝双门槛质控，全程严格隔离探空风和再分析先验。"},{"num":4,"is3D":false,"chapter":"02 · 在轨标定与稳定性闭环","title":"三通道地面联合自标定、无罗盘自转朝向追踪与极寒往返零退化验证","thumbImg":"figures/fig_b02_calibration_and_azimuth_tracking.png","notes":"第 4 页展示在轨地面自标定、无罗盘自转追踪以及近 20 公里极寒往返硬件稳定性结果。看左图 a：利用静止地面回波，三路相对零频闭合残差被锁齐在 0.023 到 0.026 米每秒，中央通道对地测速残差仅 0.20 和 0.31 米每秒；任一束遇局部碎云遮挡时代数补全误差仅 0.11 到 0.21 米每秒。看右图 b 和 c：两侧斜束对地多普勒速度差随吊舱旋转呈正弦起伏，算法既精准跟上了 29 日前 26 分钟悬索快速退捻旋转，又平稳还原了 31 日舒缓自转。同时，机内望远镜镜面与光窗反射升降差仅 0.10 到 0.26 分贝，31 日 4 到 16 公里连续 12 层地面回波升降往返中位差仅正 0.044 分贝，双重证据证实硬件经历极寒往返零退化。"},{"num":5,"is3D":false,"chapter":"03 · 核心风场盲测验证","title":"无外部先验一维全高度风廓线盲测验证（对同球 1 Hz GPS 探空）","thumbImg":"figures/fig05_1d_wind_profiles_validation.png","notes":"第 5 页是最核心的一维全高度风廓线盲测成绩单。将完全不读取外部先验、按 50 米步长独立解算出的风廓线与同吊索 1 赫兹 GPS 探空仪直接比对：10 月 29 日在 0.33 到 6.13 公里 106 个高度层上，风速均方根误差 1.05 米每秒，相关系数 0.992，风向中位差 4.4 度；10 月 31 日在 0.33 到 5.93 公里 113 个高度层上，风速均方根误差仅 1.03 米每秒，风向中位差低至 2.4 度！对比灰色虚线欧洲中心 ERA5T 再分析资料可以看到，ERA5T 自身相对探空的误差达 1.70 至 1.91 米每秒，明显平滑漏掉了 31 日 2 公里处的低空急流峰。"},{"num":6,"is3D":false,"chapter":"03 · 二维风场与中小尺度动力","title":"全量二维风场幕布（1,404 格）及昼夜热对流、急流强风切变实测","thumbImg":"figures/fig_b10_full_2d_wind_fields.png","notes":"第 6 页汇总二维时空风场以及同站热对流与强风切变三项动力学成果。看右图：下视激光雷达按 60 秒乘 150 米网格给出了 1,404 个二维时空风场格点。31 日切伞下降并向东漂移数十公里后，清晰拍到东侧 1 到 2.5 公里低空转为偏南风并显著增强；999 个配对格点分信噪比检验表明，即便在负 16.5 分贝弱信号边缘误差仍稳控在 1.17 到 1.64 米每秒。此外，我们在同站正午对天观测中捕获了每秒 1.5 到 2 米的上升热泡，用 200 毫米与 75 毫米独立双光路互证垂直风速随机本底噪声仅 0.08 到 0.09 米每秒；并在 31 日夜航 2.1 公里低空急流下缘测到高达 47 米每秒每公里的薄层强风切变，比粗网格 ERA5T 高出近 6 倍。"},{"num":7,"is3D":false,"chapter":"04 · 大气结构机理","title":"边界层顶逆温“暖锅盖”强散射机理（为何比地面还亮）与真实层厚","thumbImg":"figures/fig_b11_inversion_cap_plain.png","notes":"第 7 页专门解释为什么逆温盖顶回波在热图上看起来比地面还要亮。其实在无云遮挡、同样 1.5 公里距离上，真实硬地面回波达正 27.8 分贝，比逆温盖峰值正 22.7 分贝强 5 分贝以上。升空后逆温盖看起来更亮是三重机制叠加：第一，逆温层上方空气比下方暖 3 度多，像暖锅盖锁住水汽使盖底相对湿度达 92% 至 95%，凝结成高密度液态微云滴，散射比干空气强百至千倍；第二，激光要看到地面必须往返穿透这层湿云盖两次，地面回波被双程削弱了 6 到 30 分贝，而云盖顶直面无遮挡激光；第三，云盖海拔 2.4 公里，比地面离雷达更近，在 3.5 公里高度单靠距离平方反比就占优约 10 分贝。扣除硬地面实测激光脉宽展宽后，29 日静稳薄盖真实厚度仅约 34 米，31 日被急流强风切变翻滚拉宽到了 105.3 米。"},{"num":8,"is3D":false,"chapter":"04 · 平流层超远距测云","title":"平流层 18.2 km 超远下视云顶追踪、山势地形抬升与地面背景板消光","thumbImg":"figures/fig_b04_stratospheric_cloud_and_extinction.png","notes":"第 8 页展示从近 20 公里平流层向下超远距测云和直测云层消光的能力。10 月 29 日气球升到 19 公里平流层后，隔着 16.5 到 18.2 公里超远斜距，连续 1,174 帧锁定海拔 2.38 公里层积云顶，三路同帧测高互差中位数仅 21 米；平飘中段飘进海拔 450 米以上的浙西南山地后，还拍到了山势迎风抬升把云顶推高到 2.8 至 3.4 公里的过程（图 a）。在云层半透明时段，我们把下方平坦盆地地面当作天然标准反光板，无需假设任何云滴微观参数，直接测出了薄云双程遮光衰减 4.5 到 9 分贝、浓云边缘达 12 到 16 分贝（图 b）。"},{"num":9,"is3D":false,"chapter":"05 · 高空近场探测新发现","title":"8–19.4 km 光窗外近场探针：1–18 km 气溶胶剖面与 17.6 km 急流贯通","thumbImg":"figures/fig_b13_stratospheric_nearfield_probe.png","notes":"第 9 页汇报深入挖掘平流层高空近场距离门得到的新发现。在大范围热图上 8 公里以上看似全黑，但把离机 0 到 1.2 公里单独放大并做脉冲匹配累加后发现：避开 0 到 165 米镜面光窗强反射盲区后，在 350 到 620 米收发交叠甜点区一直到 19.4 公里顶点都持续存在负 20 到负 25 分贝的真实大气多普勒峰！31 日 8 公里以上 904 帧检出 902 帧，多普勒频移全程锁定 GPS 升降速度，相关系数高达 0.996。以离球 400 米固定窗作随球原位探针，不仅完整绘出了 8 到 12 公里极洁净谷值以及 15 到 18 公里平流层底 Junge 硫酸盐气溶胶层 2.5 到 3 分贝回升，还通过多帧旋转拟合在 6.0 到 17.6 公里 17 个高空层独立反演出近 30 米每秒西风急流，盲测误差仅 1.73 米每秒！"},{"num":10,"is3D":false,"chapter":"05 · 口径结论与二期改造","title":"75 / 200 mm 异口径实飞对比结论、国际参考定位与二期三大改造任务","thumbImg":"figures/fig_b12_aperture_75_vs_200_sky.png","notes":"最后一页总结异口径同机实飞的意外工程收获与二期样机三大明确改造任务。实测发现，由于 200 毫米大镜筒无调焦机构，在近中场散焦与单模光纤波前耦合失配损失远大于 75 毫米小镜筒，自由大气中 75 毫米通道信噪比反而全线高出 1.6 到 2.1 分贝，有效测程远 19% 至 26%；同时本系统以轻量化无扫描球载体制取得了 1.03 到 1.05 米每秒盲测精度，与 NASA DAWN、德国宇航中心 HEDWIG 等大型机载系统（0.9 到 1.5 米每秒）处于同一精度区间。据此二期改造路径非常明确：第一，取消笨重 200 毫米主镜，改用 3 到 4 支全 75 毫米多向斜束并将外倾角增至 22 到 25 度，减重散热并实现单帧瞬时三维风解算；第二，桶盖内贴不到 150 克的双天线 GPS 航向板，配合 FPGA 10 到 20 赫兹短时子谱冻结切伞大摆角，打通升降双廓线；第三，在 200 到 1200 米近场增设 800 纳秒脉宽匹配滑窗采集支路，追回 6 到 8 分贝信噪比，将连续风廓线推上 0 到 19 公里全高空。汇报完毕，谢谢大家！"}];
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  const stage = document.getElementById('deckStage');
+  const viewportWrap = document.getElementById('viewportWrap');
+  const progressFill = document.getElementById('progressFill');
+  const btnPageIndicator = document.getElementById('btnPageIndicator');
+  const controlDock = document.getElementById('controlDock');
+
+  const notesPanel = document.getElementById('notesPanel');
+  const notesTitle = document.getElementById('notesTitle');
+  const notesBody = document.getElementById('notesBody');
+  const btnNotes = document.getElementById('btnNotes');
+  const btnNotesPos = document.getElementById('btnNotesPos');
+
+  const gridModal = document.getElementById('gridModal');
+  const gridCards = document.getElementById('gridCards');
+  const lightboxModal = document.getElementById('lightboxModal');
+  const lbImg = document.getElementById('lbImg');
+  const lbImgWrap = document.getElementById('lbImgWrap');
+  const lbCaption = document.getElementById('lbCaption');
+  const lbStage = document.getElementById('lbStage');
+
+  let current = 0;
+  let notesFontSize = 15.5;
+  window.__deckScale = 1;
+
+  function layoutStage() {
+    const rect = viewportWrap.getBoundingClientRect();
+    const availW = Math.max(320, rect.width);
+    const availH = Math.max(200, rect.height);
+    const scale = Math.min(availW / 1600, availH / 900);
+    window.__deckScale = scale;
+    stage.style.transform = 'scale(' + scale.toFixed(5) + ')';
+    if (typeof window.redrawBarrel3D === 'function') {
+      window.redrawBarrel3D(false);
+    }
+  }
+  window.addEventListener('resize', layoutStage);
+
+  function goToSlide(idx, updateHash = true) {
+    const next = Math.max(0, Math.min(total - 1, idx));
+    current = next;
+    slides.forEach((el, i) => {
+      el.classList.toggle('active', i === current);
+    });
+    const numStr = String(current + 1).padStart(2, '0');
+    const totStr = String(total).padStart(2, '0');
+    btnPageIndicator.textContent = numStr + ' / ' + totStr;
+    progressFill.style.width = (((current + 1) / total) * 100).toFixed(2) + '%';
+
+    const meta = SLIDE_META[current];
+    notesTitle.textContent = '组会提词稿 · 第 ' + numStr + ' 页｜' + meta.title;
+    notesBody.textContent = meta.notes;
+
+    Array.from(gridCards.children).forEach((c, i) => {
+      c.classList.toggle('current', i === current);
+    });
+
+    if (updateHash) {
+      history.replaceState(null, '', '#slide-' + (current + 1));
+    }
+    if (slides[current] && slides[current].querySelector('#barrel3dCanvas') && typeof window.redrawBarrel3D === 'function') {
+      requestAnimationFrame(() => window.redrawBarrel3D(false));
+    }
+  }
+  window.goToSlide = goToSlide;
+
+  const initMatch = (location.hash || '').match(/slide-(\d+)/);
+  const startIdx = initMatch ? Math.max(0, Math.min(total - 1, parseInt(initMatch[1], 10) - 1)) : 0;
+
+  SLIDE_META.forEach((m, idx) => {
+    const card = document.createElement('div');
+    card.className = 'g-card' + (idx === 0 ? ' current' : '');
+    const numStr = String(m.num).padStart(2, '0');
+    let thumbInner = '';
+    if (m.is3D) {
+      thumbInner = '<div class="g-thumb-text">🧊 实时 3D 雷达桶交互画布<br/><span style="font-size:11.5px;color:#64748B;font-weight:500;">支持鼠标旋转与四视图切换</span></div>';
+    } else if (m.thumbImg) {
+      thumbInner = '<img src="' + m.thumbImg + '" alt="' + m.title + '" loading="lazy" />';
+    } else {
+      thumbInner = '<div class="g-thumb-text">🎈 球载三波束测风激光雷达<br/><span style="font-size:11.5px;color:#64748B;font-weight:500;">组会简报封面（10 页精炼版）</span></div>';
+    }
+    card.innerHTML =
+      '<div class="g-card-top"><span class="g-num">P' + numStr + '</span><span>' + m.chapter + '</span></div>' +
+      '<div class="g-thumb">' + thumbInner + '</div>' +
+      '<div class="g-title">' + m.title + '</div>';
+    card.addEventListener('click', () => {
+      goToSlide(idx);
+      toggleGrid(false);
+    });
+    gridCards.appendChild(card);
+  });
+
+  function toggleGrid(force) {
+    const open = typeof force === 'boolean' ? force : !gridModal.classList.contains('open');
+    gridModal.classList.toggle('open', open);
+    document.getElementById('btnGrid').classList.toggle('active', open);
+  }
+
+  function toggleNotes(force) {
+    const open = typeof force === 'boolean' ? force : !document.body.classList.contains('notes-open');
+    document.body.classList.toggle('notes-open', open);
+    btnNotes.classList.toggle('active', open);
+    layoutStage();
+  }
+
+  btnNotesPos.addEventListener('click', () => {
+    const isSide = document.body.classList.contains('notes-side');
+    document.body.classList.toggle('notes-side', !isSide);
+    document.body.classList.toggle('notes-bottom', isSide);
+    btnNotesPos.textContent = !isSide ? '⇄ 切换至底部栏' : '⇄ 切换至右侧栏';
+    layoutStage();
+  });
+
+  document.getElementById('btnFontPlus').addEventListener('click', () => {
+    notesFontSize = Math.min(24, notesFontSize + 1.5);
+    notesBody.style.fontSize = notesFontSize + 'px';
+  });
+  document.getElementById('btnFontMinus').addEventListener('click', () => {
+    notesFontSize = Math.max(12.5, notesFontSize - 1.5);
+    notesBody.style.fontSize = notesFontSize + 'px';
+  });
+  document.getElementById('btnNotesClose').addEventListener('click', () => toggleNotes(false));
+
+  let lbScale = 1, lbX = 0, lbY = 0, lbDragging = false, lbLx = 0, lbLy = 0;
+  function applyLbTransform() {
+    lbImgWrap.style.transform = 'translate(' + lbX + 'px, ' + lbY + 'px) scale(' + lbScale.toFixed(3) + ')';
+  }
+  function openLightbox(src, alt) {
+    lbImg.src = src;
+    lbCaption.textContent = alt || '300 DPI 原图高清放大';
+    lbScale = 1; lbX = 0; lbY = 0;
+    applyLbTransform();
+    lightboxModal.classList.add('open');
+  }
+  function closeLightbox() {
+    lightboxModal.classList.remove('open');
+  }
+
+  document.querySelectorAll('img.zoomable').forEach(img => {
+    img.addEventListener('click', e => {
+      e.stopPropagation();
+      openLightbox(img.getAttribute('src'), img.getAttribute('alt'));
+    });
+  });
+
+  document.getElementById('btnLbZoomIn').addEventListener('click', () => {
+    lbScale = Math.min(4.5, lbScale * 1.25);
+    applyLbTransform();
+  });
+  document.getElementById('btnLbZoomOut').addEventListener('click', () => {
+    lbScale = Math.max(0.6, lbScale / 1.25);
+    if (lbScale <= 1.02) { lbX = 0; lbY = 0; }
+    applyLbTransform();
+  });
+  document.getElementById('btnLbReset').addEventListener('click', () => {
+    lbScale = 1; lbX = 0; lbY = 0;
+    applyLbTransform();
+  });
+  document.getElementById('btnLbClose').addEventListener('click', closeLightbox);
+
+  lbStage.addEventListener('wheel', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    lbScale = Math.max(0.6, Math.min(4.5, lbScale * (e.deltaY < 0 ? 1.14 : 0.88)));
+    if (lbScale <= 1.01) { lbX = 0; lbY = 0; }
+    applyLbTransform();
+  }, { passive: false });
+
+  lbStage.addEventListener('pointerdown', e => {
+    if (e.target === lbStage && lbScale <= 1.02) {
+      closeLightbox();
+      return;
+    }
+    lbDragging = true;
+    lbLx = e.clientX;
+    lbLy = e.clientY;
+    lbStage.setPointerCapture(e.pointerId);
+  });
+  lbStage.addEventListener('pointermove', e => {
+    if (!lbDragging) return;
+    lbX += e.clientX - lbLx;
+    lbY += e.clientY - lbLy;
+    lbLx = e.clientX;
+    lbLy = e.clientY;
+    applyLbTransform();
+  });
+  lbStage.addEventListener('pointerup', () => { lbDragging = false; });
+
+  document.getElementById('btnPrev').addEventListener('click', () => goToSlide(current - 1));
+  document.getElementById('btnNext').addEventListener('click', () => goToSlide(current + 1));
+  btnPageIndicator.addEventListener('click', () => toggleGrid());
+  document.getElementById('btnGrid').addEventListener('click', () => toggleGrid());
+  document.getElementById('btnGridClose').addEventListener('click', () => toggleGrid(false));
+  btnNotes.addEventListener('click', () => toggleNotes());
+
+  document.getElementById('btnFullscreen').addEventListener('click', () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.();
+    } else {
+      document.exitFullscreen?.();
+    }
+  });
+
+  document.getElementById('btnPrint').addEventListener('click', () => {
+    if (typeof window.redrawBarrel3D === 'function') window.redrawBarrel3D(true);
+    window.print();
+  });
+  window.addEventListener('beforeprint', () => {
+    if (typeof window.redrawBarrel3D === 'function') window.redrawBarrel3D(true);
+  });
+
+  let idleTimer = null;
+  function bumpDock() {
+    controlDock.classList.remove('idle');
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => controlDock.classList.add('idle'), 2800);
+  }
+  window.addEventListener('pointermove', bumpDock);
+  bumpDock();
+
+  window.addEventListener('keydown', e => {
+    if (lightboxModal.classList.contains('open')) {
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === '+' || e.key === '=') { lbScale = Math.min(4.5, lbScale * 1.2); applyLbTransform(); }
+      if (e.key === '-') { lbScale = Math.max(0.6, lbScale / 1.2); applyLbTransform(); }
+      return;
+    }
+    if (gridModal.classList.contains('open')) {
+      if (e.key === 'Escape' || e.key.toLowerCase() === 'g') toggleGrid(false);
+      return;
+    }
+    if (e.target && ((e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && e.target.type !== 'radio' && e.target.type !== 'button') || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable)) return;
+
+    switch (e.key) {
+      case 'ArrowRight':
+      case 'ArrowDown':
+      case 'PageDown':
+      case ' ':
+        e.preventDefault();
+        goToSlide(current + 1);
+        break;
+      case 'ArrowLeft':
+      case 'ArrowUp':
+      case 'PageUp':
+        e.preventDefault();
+        goToSlide(current - 1);
+        break;
+      case 'Home':
+        e.preventDefault();
+        goToSlide(0);
+        break;
+      case 'End':
+        e.preventDefault();
+        goToSlide(total - 1);
+        break;
+      case 'g':
+      case 'G':
+        e.preventDefault();
+        toggleGrid();
+        break;
+      case 'n':
+      case 'N':
+        e.preventDefault();
+        toggleNotes();
+        break;
+      case 's':
+      case 'S':
+        if (document.body.classList.contains('notes-open')) {
+          e.preventDefault();
+          btnNotesPos.click();
+        }
+        break;
+      case 'f':
+      case 'F':
+        e.preventDefault();
+        document.getElementById('btnFullscreen').click();
+        break;
+      case 'Escape':
+        if (document.body.classList.contains('notes-open')) toggleNotes(false);
+        break;
+    }
+  });
+
+  let lastWheelAt = 0;
+  window.addEventListener('wheel', e => {
+    if (lightboxModal.classList.contains('open') || gridModal.classList.contains('open')) return;
+    if (notesPanel.contains(e.target)) return;
+    const b3dCard = document.getElementById('barrel3dCard');
+    if (b3dCard && b3dCard.contains(e.target)) return;
+
+    if (Math.abs(e.deltaY) < 26) return;
+    const now = performance.now();
+    if (now - lastWheelAt < 340) return;
+    lastWheelAt = now;
+    if (e.deltaY > 0) goToSlide(current + 1);
+    else goToSlide(current - 1);
+  }, { passive: true });
+
+  let touchX = null, touchY = null;
+  window.addEventListener('touchstart', e => {
+    if (lightboxModal.classList.contains('open') || gridModal.classList.contains('open')) return;
+    const b3dCard = document.getElementById('barrel3dCard');
+    if (b3dCard && b3dCard.contains(e.target)) return;
+    if (e.touches.length === 1) {
+      touchX = e.touches[0].clientX;
+      touchY = e.touches[0].clientY;
+    }
+  }, { passive: true });
+
+  window.addEventListener('touchend', e => {
+    if (touchX === null || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    const dy = e.changedTouches[0].clientY - touchY;
+    touchX = null; touchY = null;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      if (dx < 0) goToSlide(current + 1);
+      else goToSlide(current - 1);
+    }
+  }, { passive: true });
+
+  /* Embedded Interactive 3D Radar Barrel Engine (Slide 03) */
+  (function initBarrel3D() {
+    const cv = document.getElementById('barrel3dCanvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const hint = document.getElementById('b3dHint');
+    const chkCollapse = document.getElementById('b3dChkCollapse');
+    const chkSlices = document.getElementById('b3dChkSlices');
+
+    let azim = -0.62, elev = 0.38, zoom = 1.02;
+    let targetAzim = azim, targetElev = elev;
+    let yScale = 1.0, targetYScale = 1.0;
+    let showSlices = true;
+    let animId = null;
+
+    const SIN15 = Math.sin(15 * Math.PI / 180);
+    const COS15 = Math.cos(15 * Math.PI / 180);
+
+    function setBtn(id) {
+      ['b3dBtnPersp', 'b3dBtnXY', 'b3dBtnXZ', 'b3dBtnYZ'].forEach(bid => {
+        const el = document.getElementById(bid);
+        if (el) el.classList.toggle('active', bid === id);
+      });
+    }
+
+    function animateTo() {
+      if (animId) cancelAnimationFrame(animId);
+      function step() {
+        const da = targetAzim - azim;
+        const de = targetElev - elev;
+        const dy = targetYScale - yScale;
+        if (Math.abs(da) < 0.002 && Math.abs(de) < 0.002 && Math.abs(dy) < 0.003) {
+          azim = targetAzim; elev = targetElev; yScale = targetYScale;
+          draw(false);
+          animId = null;
+          return;
+        }
+        azim += da * 0.18;
+        elev += de * 0.18;
+        yScale += dy * 0.16;
+        draw(false);
+        animId = requestAnimationFrame(step);
+      }
+      animId = requestAnimationFrame(step);
+    }
+
+    document.getElementById('b3dBtnPersp').onclick = () => {
+      setBtn('b3dBtnPersp');
+      targetAzim = -0.62; targetElev = 0.38;
+      hint.innerHTML = '<b>三维透视说明：</b>两支 75 mm 斜镜筒前后错开 <b>±148.5 mm</b> 从 200 mm 主镜筒两侧绕过；三条出射激光束分处在<b>三片完全平行的竖直切片</b>内（空间异面，但 Y 向倾角全为 0°）。';
+      animateTo();
+    };
+    document.getElementById('b3dBtnXY').onclick = () => {
+      setBtn('b3dBtnXY');
+      targetAzim = 0.0; targetElev = Math.PI / 2 - 0.0005;
+      hint.innerHTML = '<b>俯视图 (XY) 说明：</b>三个光窗圆心虽在 45° 对角线上，但两侧光束的倾斜箭头<b>全部严格平行于横向 X 轴</b>（一左一右相反），在前后 Y 方向没有任何外撇分量。';
+      animateTo();
+    };
+    document.getElementById('b3dBtnXZ').onclick = () => {
+      setBtn('b3dBtnXZ');
+      targetAzim = 0.0; targetElev = 0.0;
+      hint.innerHTML = '<b>正视图 (XZ) 说明：</b>沿 Y 轴正投影看过去，三束光呈标准的 <b>−15° / 0° / +15° 对称扇形</b>：通道 1 测 −Wx·sin15°，通道 3 测 +Wx·sin15°，相加恰好彻底抵消水平速度。';
+      animateTo();
+    };
+    document.getElementById('b3dBtnYZ').onclick = () => {
+      setBtn('b3dBtnYZ');
+      targetAzim = Math.PI / 2; targetElev = 0.0;
+      hint.innerHTML = '<b>侧视图 (YZ，最关键视角)：</b>从侧面看过去，三条出射激光是<b>三条完全竖直向下的平行线</b>（分别位于 Y = −148.5、0、+148.5 mm，Y 向倾角全为 0°），对 Wy 风分量零耦合！';
+      animateTo();
+    };
+
+    ['b3dBtnPersp', 'b3dBtnXY', 'b3dBtnXZ', 'b3dBtnYZ'].forEach(bid => {
+      const b = document.getElementById(bid);
+      if (b) b.addEventListener('click', () => b.blur());
+    });
+    chkCollapse.onchange = () => {
+      chkCollapse.blur();
+      targetYScale = chkCollapse.checked ? 0.0 : 1.0;
+      hint.innerHTML = chkCollapse.checked
+        ? '<b>平移方向矢量至同一点 (ΔY = 0)：</b>将前后两片平行切片平移 14.85 cm 合拢到原点后，三支方向矢量严格落在<b>同一张 XZ 竖直平面</b>内（多普勒测风只取决于方向矢量点积）。'
+        : '<b>恢复真实物理空间 (ΔY = ±148.5 mm)：</b>三条物理出射射线分处三片平行竖直切片（空间异面），方向矢量仍严格平行于 XZ 平面。';
+      animateTo();
+    };
+
+    chkSlices.onchange = () => {
+      chkSlices.blur();
+      showSlices = chkSlices.checked;
+      draw(false);
+    };
+
+    let dragging = false, lx = 0, ly = 0;
+    cv.addEventListener('pointerdown', e => {
+      e.stopPropagation();
+      dragging = true; lx = e.clientX; ly = e.clientY;
+      cv.setPointerCapture(e.pointerId);
+    });
+    cv.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      e.stopPropagation();
+      const scFactor = window.__deckScale || 1;
+      const dx = (e.clientX - lx) / scFactor;
+      const dy = (e.clientY - ly) / scFactor;
+      lx = e.clientX; ly = e.clientY;
+      azim -= dx * 0.008;
+      elev = Math.max(-1.48, Math.min(1.568, elev + dy * 0.008));
+      targetAzim = azim; targetElev = elev;
+      setBtn('');
+      draw(false);
+    });
+    cv.addEventListener('pointerup', e => {
+      e.stopPropagation();
+      dragging = false;
+    });
+    cv.addEventListener('wheel', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      zoom = Math.max(0.68, Math.min(1.85, zoom * (e.deltaY < 0 ? 1.08 : 0.925)));
+      draw(false);
+    }, { passive: false });
+
+    function project(x, y, z, cx, cy, sc) {
+      const zc = z - 680;
+      const ca = Math.cos(azim), sa = Math.sin(azim);
+      const xr = x * ca + y * sa;
+      const yr = -x * sa + y * ca;
+      const ce = Math.cos(elev), se = Math.sin(elev);
+      const sx = cx + sc * xr;
+      const sy = cy + sc * (zc * ce - yr * se);
+      const depth = yr * ce + zc * se;
+      return [sx, sy, depth];
+    }
+
+    function drawLine3D(p0, p1, cx, cy, sc, stroke, lw, dash = []) {
+      const a = project(p0[0], p0[1], p0[2], cx, cy, sc);
+      const b = project(p1[0], p1[1], p1[2], cx, cy, sc);
+      ctx.save();
+      ctx.beginPath();
+      ctx.setLineDash(dash);
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lw;
+      ctx.moveTo(a[0], a[1]);
+      ctx.lineTo(b[0], b[1]);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawArrow3D(p0, p1, cx, cy, sc, color, lw) {
+      const a = project(p0[0], p0[1], p0[2], cx, cy, sc);
+      const b = project(p1[0], p1[1], p1[2], cx, cy, sc);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = lw;
+      ctx.beginPath();
+      ctx.moveTo(a[0], a[1]);
+      ctx.lineTo(b[0], b[1]);
+      ctx.stroke();
+      const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+      const hl = 10;
+      ctx.beginPath();
+      ctx.moveTo(b[0], b[1]);
+      ctx.lineTo(b[0] - hl * Math.cos(ang - 0.36), b[1] - hl * Math.sin(ang - 0.36));
+      ctx.lineTo(b[0] - hl * Math.cos(ang + 0.36), b[1] - hl * Math.sin(ang + 0.36));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawPoly3D(pts, cx, cy, sc, fill, stroke, lw = 1) {
+      ctx.save();
+      ctx.beginPath();
+      pts.forEach((p, i) => {
+        const q = project(p[0], p[1], p[2], cx, cy, sc);
+        if (i === 0) ctx.moveTo(q[0], q[1]); else ctx.lineTo(q[0], q[1]);
+      });
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+      ctx.restore();
+    }
+
+    function drawCircle3D(center, normalAxis, radius, cx, cy, sc, fill, stroke, lw = 1.5, dash = []) {
+      const N = 56;
+      ctx.save();
+      ctx.beginPath();
+      ctx.setLineDash(dash);
+      for (let i = 0; i <= N; i++) {
+        const t = (i / N) * Math.PI * 2;
+        let px = center[0], py = center[1], pz = center[2];
+        if (normalAxis === 'Z') {
+          px += radius * Math.cos(t);
+          py += radius * Math.sin(t);
+        } else if (normalAxis === 'T1') {
+          const u = radius * Math.cos(t), v = radius * Math.sin(t);
+          px += u * COS15; py += v; pz += u * SIN15;
+        } else if (normalAxis === 'T3') {
+          const u = radius * Math.cos(t), v = radius * Math.sin(t);
+          px += u * COS15; py += v; pz -= u * SIN15;
+        }
+        const q = project(px, py, pz, cx, cy, sc);
+        if (i === 0) ctx.moveTo(q[0], q[1]); else ctx.lineTo(q[0], q[1]);
+      }
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+      ctx.restore();
+    }
+
+    function drawTube(pTop, pBot, rad, tiltTag, cx, cy, sc, colStroke, colFill) {
+      drawCircle3D(pTop, tiltTag, rad, cx, cy, sc, colFill, colStroke, 1.2);
+      drawCircle3D(pBot, 'Z', rad, cx, cy, sc, colFill, colStroke, 1.7);
+      for (const sgn of [-1, 1]) {
+        drawLine3D([pTop[0] + sgn * rad * COS15, pTop[1], pTop[2]],
+                   [pBot[0] + sgn * rad, pBot[1], pBot[2]], cx, cy, sc, colStroke, 1.3);
+        drawLine3D([pTop[0], pTop[1] + sgn * rad, pTop[2]],
+                   [pBot[0], pBot[1] + sgn * rad, pBot[2]], cx, cy, sc, colStroke, 1.3);
+      }
+    }
+
+    function drawBadge(text, x, y, col) {
+      ctx.font = '600 12.5px -apple-system, "PingFang SC", "Microsoft YaHei UI", sans-serif';
+      const w = ctx.measureText(text).width + 14;
+      ctx.fillStyle = 'rgba(255,255,255,0.93)';
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.roundRect(x - w / 2, y - 11, w, 22, 5);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = col;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x, y);
+      ctx.textAlign = 'start';
+      ctx.textBaseline = 'alphabetic';
+    }
+
+    function draw(whiteBg = false) {
+      const W = cv.clientWidth || 980;
+      const H = cv.clientHeight || 545;
+      const effDpr = Math.min(3, Math.max(2, (window.devicePixelRatio || 1) * (window.__deckScale || 1)));
+      if (cv.width !== Math.round(W * effDpr) || cv.height !== Math.round(H * effDpr)) {
+        cv.width = Math.round(W * effDpr);
+        cv.height = Math.round(H * effDpr);
+      }
+      ctx.setTransform(effDpr, 0, 0, effDpr, 0, 0);
+      if (whiteBg) {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, W, H);
+      } else {
+        ctx.clearRect(0, 0, W, H);
+      }
+
+      const sc = Math.min(W / 980, H / 1380) * 0.95 * zoom;
+      const cx = W * 0.51;
+      const cy = H * 0.455;
+
+      const yOff = 148.5 * yScale;
+      const xOff = 148.5 * yScale;
+      const zWind = 1360;
+
+      drawPoly3D([[-430, -255, zWind], [430, -255, zWind], [430, 255, zWind], [-430, 255, zWind]],
+                 cx, cy, sc, 'rgba(14,165,233,0.07)', 'rgba(2,132,199,0.35)', 1.1);
+      drawArrow3D([-360, -215, zWind], [-170, -215, zWind], cx, cy, sc, '#0284C7', 2.0);
+      const wp = project(-265, -215, zWind, cx, cy, sc);
+      ctx.fillStyle = '#0369A1';
+      ctx.font = '600 12.5px -apple-system, "PingFang SC", "Microsoft YaHei UI", sans-serif';
+      ctx.fillText('下方同一高度水平风层 (Wx, Wy)', wp[0] - 60, wp[1] - 8);
+
+      drawCircle3D([0, 0, 80], 'Z', 248, cx, cy, sc, null, 'rgba(71,85,105,0.48)', 1.2, [5, 4]);
+      drawCircle3D([0, 0, 600], 'Z', 248, cx, cy, sc, 'rgba(148,163,184,0.12)', 'rgba(51,65,85,0.68)', 1.7);
+      for (const ang of [0, Math.PI / 2, Math.PI, 1.5 * Math.PI]) {
+        drawLine3D([248 * Math.cos(ang), 248 * Math.sin(ang), 80],
+                   [248 * Math.cos(ang), 248 * Math.sin(ang), 600], cx, cy, sc, 'rgba(100,116,139,0.42)', 1.0, [4, 4]);
+      }
+      if (yScale > 0.05) {
+        drawLine3D([-190 * yScale, 190 * yScale, 600], [190 * yScale, -190 * yScale, 600],
+                   cx, cy, sc, '#64748B', 1.1, [3, 3]);
+      }
+
+      const slices = [
+        {
+          id: 1, y: +yOff, col: '#0F766E',
+          sliceFill: 'rgba(15,118,110,0.11)', sliceBorder: 'rgba(15,118,110,0.45)',
+          tubeTop: [-148.5 * yScale + 453.5 * SIN15, +yOff, 146.5],
+          winCtr: [-xOff, +yOff, 600],
+          beamEnd: [-xOff - (zWind - 600) * (SIN15 / COS15), +yOff, zWind],
+          rad: 38, tiltTag: 'T1',
+          label: '通道1 (−15°, Y=' + (yOff >= 1 ? '+' + Math.round(yOff) : '0') + 'mm)'
+        },
+        {
+          id: 2, y: 0, col: '#1D4ED8',
+          sliceFill: 'rgba(29,78,216,0.09)', sliceBorder: 'rgba(29,78,216,0.40)',
+          tubeTop: [0, 0, 110],
+          winCtr: [0, 0, 600],
+          beamEnd: [0, 0, zWind],
+          rad: 100, tiltTag: 'Z',
+          label: '通道2 (0°正下视, Y=0mm)'
+        },
+        {
+          id: 3, y: -yOff, col: '#C2410C',
+          sliceFill: 'rgba(194,65,12,0.11)', sliceBorder: 'rgba(194,65,12,0.45)',
+          tubeTop: [+148.5 * yScale - 453.5 * SIN15, -yOff, 146.5],
+          winCtr: [+xOff, -yOff, 600],
+          beamEnd: [+xOff + (zWind - 600) * (SIN15 / COS15), -yOff, zWind],
+          rad: 38, tiltTag: 'T3',
+          label: '通道3 (+15°, Y=' + (yOff >= 1 ? '−' + Math.round(yOff) : '0') + 'mm)'
+        }
+      ];
+
+      slices.forEach(s => { s.depth = project(0, s.y, 920, cx, cy, sc)[2]; });
+      slices.sort((a, b) => b.depth - a.depth);
+
+      slices.forEach(s => {
+        if (showSlices) {
+          drawPoly3D([[-395, s.y, 600], [395, s.y, 600], [395, s.y, zWind], [-395, s.y, zWind]],
+                     cx, cy, sc, s.sliceFill, s.sliceBorder, 1.1);
+        }
+        if (yScale > 0.35 || s.id === 2) {
+          drawTube(s.tubeTop, s.winCtr, s.rad * (s.id === 2 && yScale < 0.35 ? 0.35 : 1.0),
+                   s.tiltTag, cx, cy, sc, s.col, 'rgba(255,255,255,0.38)');
+        }
+        drawArrow3D(s.winCtr, s.beamEnd, cx, cy, sc, s.col, 3.0);
+
+        const hit = project(s.beamEnd[0], s.beamEnd[1], s.beamEnd[2], cx, cy, sc);
+        ctx.fillStyle = s.col;
+        ctx.beginPath();
+        ctx.arc(hit[0], hit[1], 4.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        const isSideYZ = Math.abs(Math.sin(azim)) > 0.85;
+        const tFrac = isSideYZ ? 0.56 : (s.id === 2 ? 0.62 : 0.52);
+        const mid = project(
+          s.winCtr[0] + (s.beamEnd[0] - s.winCtr[0]) * tFrac,
+          s.y,
+          s.winCtr[2] + (s.beamEnd[2] - s.winCtr[2]) * tFrac,
+          cx, cy, sc
+        );
+        const shiftX = isSideYZ ? 0 : (s.id === 1 ? -75 : (s.id === 3 ? 75 : 0));
+        const shiftY = isSideYZ ? (s.id === 1 ? -32 : (s.id === 3 ? 32 : 0)) : 0;
+        drawBadge(s.label, mid[0] + shiftX, mid[1] + shiftY, s.col);
+      });
+
+      const ox = 72, oy = 66, al = 34;
+      const o0 = project(0, 0, 680, ox, oy, 1);
+      const isYZTriad = Math.abs(Math.sin(azim)) > 0.85;
+      [
+        {v: [al, 0, 680], lbl: '+X (斜束倾斜面)', col: '#111827', dx: 6, dy: isYZTriad ? 4 : 8},
+        {v: [0, al, 680], lbl: '+Y (切片间距)', col: '#64748B', dx: isYZTriad ? 6 : -42, dy: isYZTriad ? -13 : -6},
+        {v: [0, 0, 680 + al], lbl: '+Z (下视)', col: '#111827', dx: 5, dy: 12}
+      ].forEach(a => {
+        const p = project(a.v[0], a.v[1], a.v[2], ox, oy, 1);
+        ctx.strokeStyle = a.col;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(o0[0], o0[1]); ctx.lineTo(p[0], p[1]); ctx.stroke();
+        ctx.fillStyle = a.col;
+        ctx.font = '600 11.8px -apple-system, "PingFang SC", "Microsoft YaHei UI", sans-serif';
+        ctx.fillText(a.lbl, p[0] + a.dx, p[1] + a.dy);
+      });
+    }
+
+    window.redrawBarrel3D = draw;
+    draw(false);
+  })();
+
+  layoutStage();
+  goToSlide(startIdx, false);
+})();
+</script>
+</body>
+</html>
