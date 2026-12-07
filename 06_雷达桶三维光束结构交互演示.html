@@ -572,9 +572,9 @@
     const ox = 66, oy = 66, al = 36;
     const o0 = project(0, 0, 680, ox, oy, 1);
     [
-      {v: [al, 0, 680], lbl: '+X (斜束倾斜面)', col: '#111827'},
-      {v: [0, al, 680], lbl: '+Y (切片间距)', col: '#64748B'},
-      {v: [0, 0, 680 + al], lbl: '+Z (下视)', col: '#111827'}
+      {v: [al, 0, 680], lbl: '+X (斜束倾斜面)', col: '#111827', dx: 6, dy: 8},
+      {v: [0, al, 680], lbl: '+Y (切片间距)', col: '#64748B', dx: -44, dy: -6},
+      {v: [0, 0, 680 + al], lbl: '+Z (下视)', col: '#111827', dx: 5, dy: 10}
     ].forEach(a => {
       const p = project(a.v[0], a.v[1], a.v[2], ox, oy, 1);
       ctx.strokeStyle = a.col;
@@ -582,7 +582,7 @@
       ctx.beginPath(); ctx.moveTo(o0[0], o0[1]); ctx.lineTo(p[0], p[1]); ctx.stroke();
       ctx.fillStyle = a.col;
       ctx.font = '600 12px sans-serif';
-      ctx.fillText(a.lbl, p[0] + 5, p[1] + 4);
+      ctx.fillText(a.lbl, p[0] + a.dx, p[1] + a.dy);
     });
   }
 
